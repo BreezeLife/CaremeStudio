@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f5f8f5" />
+  <title>肤小宝 · 案例工作台</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./workspace.css" />
+  <link rel="stylesheet" href="./staff.css" />
+  <link rel="stylesheet" href="./home.css" />
+</head>
+<body>
+  <main id="login-screen" class="login-screen">
+    <section class="login-card" aria-labelledby="login-title">
+      <div class="login-brand"><div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div><div><strong>肤小宝</strong><small>案例工作台</small></div></div>
+      <h1 id="login-title">登录工作台</h1>
+      <form id="login-form" method="post" action="/api/login">
+        <label for="login-name">账号</label><input id="login-name" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="100" required>
+        <label for="login-password">密码</label><input id="login-password" name="password" type="password" autocomplete="current-password" maxlength="256" required>
+        <button class="button button-primary" type="submit" disabled>登录</button>
+      </form>
+      <p id="login-message" role="status">正在检查登录状态…</p>
+      <button class="text-button" id="session-retry" type="button" hidden>重新连接</button>
+    </section>
+  </main>
+  <div class="app-shell" hidden>
+    <aside class="sidebar" aria-label="主导航">
+      <div class="brand-lockup"><div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div><div><strong>肤小宝</strong><small>案例工作台</small></div></div>
+      <nav class="nav-list" aria-label="工作台">
+        <a class="nav-item" data-view="home" href="#/home"><span class="nav-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v11h5v-6h4v6h5V9"/></svg></span><span>首页</span></a>
+        <span class="nav-section">案例管理</span>
+        <a class="nav-item active" data-view="library" href="#/library" aria-current="page"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z"/><path d="M8 9h8M8 13h5"/></svg></span><span>案例库</span><span class="count-badge teal-badge" id="nav-case-count" hidden></span></a>
+        <a class="nav-item" data-view="upload" href="#/upload"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5 5 5M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg></span><span>录入<span class="wide-nav-label">案例</span></span></a>
+        <a class="nav-item" data-view="inbox" href="#/inbox"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z"/><path d="M4 8h16M8 4v4m8-4v4"/></svg></span><span>收件箱</span></a>
+        <a class="nav-item" data-view="organize" href="#/organize"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h5l2 2h6A1.5 1.5 0 0 1 20 7.5v11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z"/><path d="M9 13h6m-3-3v6"/></svg></span><span><span class="wide-nav-label">编辑</span>补录</span></a>
+        <div class="nav-separator"></div>
+        <span class="nav-section">复核与发布</span>
+        <a class="nav-item" data-view="duplicates" href="#/duplicates"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="11" height="14" rx="1.5"/><path d="M9 5V3.5A1.5 1.5 0 0 1 10.5 2h8A1.5 1.5 0 0 1 20 3.5v12A1.5 1.5 0 0 1 18.5 17H15"/></svg></span><span><span class="wide-nav-label">重复</span>复核</span></a>
+        <a class="nav-item" data-view="review" href="#/review"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="m8 12 2.2 2.2L16 8.5"/><path d="M8 7h5M8 18h6"/></svg></span><span>审核<span class="wide-nav-label">与导出</span></span></a>
+      </nav>
+      <button class="rail-search" type="button" id="rail-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg>查找案例<kbd id="search-shortcut">Ctrl K</kbd></button>
+    </aside>
+    <main class="main-content">
+      <div id="toast-region" aria-live="polite"></div>
+      <section id="view-home" class="view">
+        <header class="catalog-heading"><div><h1>任务控制面板</h1><p class="page-summary" id="home-identity"></p></div>
+          <div class="catalog-actions"><a class="button button-quiet guide-link" href="guide.html" target="_blank" rel="noopener">使用说明书</a><button id="sign-out" class="button button-quiet" type="button">退出登录</button><button class="button button-primary" type="button" data-view-link="upload">录入新案例</button></div>
+        </header>
+        <p id="home-message" role="status">正在读取工作台…</p><button id="home-retry" class="button button-quiet" type="button" hidden>重新读取</button>
+        <div id="home-content" hidden>
+          <section class="handoff-progress" aria-labelledby="progress-title"><div>
+            <h2 id="progress-title">案例交接进度</h2><p id="task-progress-copy"></p></div>
+            <label>交付渠道 <select id="task-channel"><option value="app">肤小宝 App</option><option value="wechat">微信</option></select></label>
+            <progress id="task-progress" max="1" value="0" aria-label="可交付案例占比"></progress>
+            <small id="task-refreshed"></small><button id="task-refresh" type="button">刷新任务</button>
+          </section>
+          <div class="handoff-milestones" aria-label="分环节进度">
+            <div><span>补录字段已齐</span><strong id="input-count"></strong><progress id="input-progress" aria-label="回访日期和 SKU 已齐的案例占比"></progress></div>
+            <div><span>复核已有结论</span><strong id="pair-count"></strong><progress id="pair-progress" aria-label="已处理重复候选占比"></progress></div>
+          </div>
+          <section class="source-audit" aria-labelledby="source-audit-title">
+            <div class="source-audit-heading"><div><span class="eyebrow">资料集成核对</span><h2 id="source-audit-title">Excel、Word 与原图</h2><p id="source-audit-summary">正在读取集成记录…</p></div><a class="text-button" href="#/library">打开案例库核对</a></div>
+            <div class="source-audit-metrics" id="source-audit-metrics"></div>
+          </section>
+          <section class="task-board" aria-labelledby="task-heading">
+            <header><div><h2 id="task-heading">任务列表</h2><p id="task-summary" role="status"></p></div>
+            <label>工作队列 <select id="task-stage"></select></label></header>
+            <div id="task-list"></div>
+            <footer><span id="task-range"></span><div><button class="button button-quiet" id="task-prev" type="button">上一页</button> <button class="button button-quiet" id="task-next" type="button">下一页</button></div></footer>
+          </section>
+          <div class="home-totals">
+            <button type="button" data-view-link="library"><span>案例总数</span><strong id="home-cases"></strong></button>
+            <button type="button" data-view-link="inbox"><span>收件记录</span><strong id="home-submissions"></strong></button>
+            <button type="button" data-view-link="duplicates"><span>待复核组数</span><strong id="home-duplicates"></strong></button>
+          </div>
+          <section class="home-recent"><header><h2>最近更新的案例</h2><a class="text-button" data-view-link="library" href="#/library">查看全部</a></header><div id="home-list"></div></section>
+        </div>
+      </section>
+      <section id="view-library" class="view active-view">
+        <header class="catalog-heading">
+          <div><h1>案例库</h1><p class="page-summary" id="library-summary">正在读取案例记录…</p></div>
+          <div class="catalog-actions">
+            <button type="button" class="button button-quiet" id="toggle-catalog-import" aria-controls="catalog-import" aria-expanded="false">导入历史案例</button>
+            <button type="button" class="button button-primary" data-view-link="upload"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>录入新案例</button>
+          </div>
+        </header>
+        <section class="catalog-import" id="catalog-import" aria-label="导入历史案例" hidden>
+          <p>选择案例目录 JSON 文件和对应的展示图文件夹。</p>
+          <div class="library-actions">
+            <input id="history-catalog-input" type="file" accept="application/json,.json" hidden />
+            <input id="history-media-input" type="file" multiple webkitdirectory hidden />
+            <button class="button button-quiet" id="import-history-button">选择案例目录</button>
+            <button class="button button-quiet" id="select-history-media">选择展示图文件夹</button>
+            <button class="button button-primary" id="start-history-import" disabled>开始导入</button>
+          </div>
+          <p id="history-import-status" role="status"></p>
+        </section>
+        <section class="next-case" id="next-case" aria-label="下一条待补录案例" hidden>
+          <div class="queue-folder" aria-hidden="true"><i></i><b></b></div>
+          <div class="next-case-copy"><h2 id="queue-heading">下一条待补录</h2><strong id="queue-title"></strong><p id="queue-fields"></p></div>
+          <button type="button" class="button" id="start-enrichment" disabled>开始补录</button>
+        </section>
+        <section class="catalog" aria-label="案例记录">
+          <div class="catalog-statuses" id="catalog-statuses" role="group" aria-label="按整理状态筛选">
+            <button type="button" data-catalog-status="" aria-pressed="true">全部<span data-status-count></span></button>
+            <button type="button" data-catalog-status="enrichment" aria-pressed="false">待补录<span data-status-count></span></button>
+            <button type="button" data-catalog-status="draft" aria-pressed="false">待整理<span data-status-count></span></button>
+            <button type="button" data-catalog-status="pending" aria-pressed="false">待审核<span data-status-count></span></button>
+            <button type="button" data-catalog-status="approved" aria-pressed="false">已审核<span data-status-count></span></button>
+            <button type="button" data-catalog-status="revoked" aria-pressed="false">已撤回<span data-status-count></span></button>
+          </div>
+          <div class="catalog-filters" role="group" aria-label="查找案例">
+            <div class="catalog-search">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+              <input id="library-case-search" type="search" aria-label="搜索案例" placeholder="搜索标题、关键词或编号" />
+            </div>
+            <select id="library-year" aria-label="案例年份" hidden><option value="">全部年份</option></select>
+            <select id="library-kind" aria-label="案例种类"><option value="">全部种类</option><option value="uncategorized">待分类</option></select>
+            <button type="button" class="text-button" id="clear-library-filters" hidden>清除筛选</button>
+          </div>
+          <div id="library-case-list" class="catalog-list" role="region" aria-label="案例搜索结果" tabindex="0" aria-busy="true">
+            <p class="workspace-empty">正在读取案例…</p>
+          </div>
+          <footer class="catalog-footer">
+            <p id="library-case-status" role="status">正在读取案例…</p>
+            <nav id="catalog-pagination" class="catalog-pagination" aria-label="案例分页" hidden></nav>
+          </footer>
+        </section>
+      </section>
+      <section id="view-upload" class="view">
+        <header class="catalog-heading"><div><h1>录入案例</h1><p class="page-summary">添加图片或文字即可保存草稿，案例信息可随后补录。</p></div>
+          <button type="button" class="button button-quiet" data-view-link="inbox">查看收件箱</button>
+        </header>
+        <div id="intake-receipt" class="receipt" role="status" hidden><div><strong>最近保存的草稿</strong><small id="receipt-id"></small></div><button type="button" class="button button-quiet" id="open-receipt">打开草稿</button></div>
+        <div class="intake-desk">
+          <section class="intake-materials" aria-labelledby="materials-title">
+            <div class="section-heading"><h2 id="materials-title">原始材料</h2><span class="material-count">已添加 <b id="item-count">0</b> 项</span></div>
+            <div id="dropzone" class="dropzone">
+              <input id="file-input" type="file" accept="image/*" multiple hidden />
+              <div class="drop-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 16V4m0 0L7 9m5-5 5 5M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg></div>
+              <div class="material-actions"><button type="button" class="button button-quiet" id="choose-files">选择图片</button><button type="button" class="button button-quiet" id="write-text" aria-controls="material-text-box" aria-expanded="false">输入文字</button></div>
+              <p>也可拖入照片，或直接粘贴截图、文字。</p>
+            </div>
+            <div id="material-text-box" class="material-entry" hidden>
+              <label for="material-text">文字材料</label>
+              <textarea id="material-text" rows="4" placeholder="输入或粘贴原始记录"></textarea>
+              <button type="button" id="add-text" class="button button-quiet" disabled>加入材料</button>
+            </div>
+            <div class="intake-queue-tools"><h3>材料顺序</h3><button type="button" id="clear-items" class="text-button" disabled>清空材料</button></div>
+            <div id="upload-queue" class="upload-queue empty-queue"></div>
+          </section>
+          <section class="intake-record" aria-label="收件信息">
+            <details class="intake-details" id="intake-details" open>
+              <summary><span>案例信息</span><small>选填</small></summary>
+            <div class="intake-grid">
+              <label>主要困扰<input id="intake-concern" placeholder="例如：面颊紧绷" /></label>
+              <label>护理部位<input id="intake-area" placeholder="例如：双颊" /></label>
+              <label>发生或回访时间<input id="intake-duration" /></label>
+              <label>客户目标<input id="intake-goal" /></label>
+              <label>产品完整品名与版本<input id="intake-product" /></label>
+              <label>来源批次或原文件名<input id="intake-source" /></label>
+            </div>
+            </details>
+            <div class="notes-wrap"><label for="submission-note">补充说明</label><textarea id="submission-note" rows="3" maxlength="1200" placeholder="填写本次收件需要保留的说明"></textarea><div class="textarea-foot"><span id="note-count">0 / 1200</span></div></div>
+            <p id="intake-status" role="status" class="intake-status"></p>
+            <div class="save-row"><button id="save-submission" type="button" class="button button-primary" disabled>保存草稿</button></div>
+          </section>
+        </div>
+      </section>
+      <section id="view-inbox" class="view">
+        <header class="catalog-heading"><div><h1>收件箱</h1><p class="page-summary" id="inbox-summary">正在读取收件…</p></div><button type="button" class="button button-primary" data-view-link="upload">录入新案例</button></header>
+        <section class="inbox-panel" aria-label="收件记录">
+          <div class="catalog-statuses material-filters" role="group" aria-label="按材料类型筛选">
+            <button type="button" data-inbox-kind="" aria-pressed="true">全部收件 <span data-inbox-count>—</span></button>
+            <button type="button" data-inbox-kind="images" aria-pressed="false">含图片 <span data-inbox-count>—</span></button>
+            <button type="button" data-inbox-kind="text" aria-pressed="false">纯文字 <span data-inbox-count>—</span></button>
+          </div>
+          <div class="filter-bar"><label class="search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="inbox-search" type="search" aria-label="搜索收件箱" placeholder="搜索标题、说明或草稿编号" /></label></div>
+        <div id="inbox-list" class="inbox-list"></div>
+        <div class="list-footer" id="inbox-footer" hidden><span id="inbox-range" role="status"></span><button type="button" id="inbox-more" class="text-button">显示更多</button></div>
+        </section>
+      </section>
+      <section id="view-organize" class="view">
+          <article class="case-editor" aria-labelledby="editor-title">
+            <header class="editor-header">
+              <div class="editor-identity">
+                <button type="button" class="editor-return text-button" id="editor-return">返回案例库</button>
+                <h1 id="editor-title" tabindex="-1">请选择一条案例</h1>
+                <div class="editor-meta"><span id="editor-case-status" class="status-tag" hidden></span><span id="editor-case-id" class="case-id"></span></div>
+              </div>
+              <div class="editor-controls">
+                <button type="button" class="button button-quiet" id="toggle-editor-evidence" aria-controls="editor-evidence" aria-expanded="false" hidden>查看原始材料</button>
+                <div class="case-nav" aria-label="队列导航">
+                  <button class="button button-quiet" id="case-prev" disabled>上一条</button>
+                  <span id="case-position"></span>
+                  <button class="button button-quiet" id="case-next" type="button" form="case-form" disabled>下一条</button>
+                </div>
+                <button type="button" class="button button-quiet" id="open-review-form" hidden>审核授权</button>
+                <div class="editor-save">
+                  <p id="editor-save-status" role="status"></p>
+                  <button class="button button-primary" id="save-draft" type="submit" form="case-form" disabled>保存修改</button>
+                </div>
+              </div>
+            </header>
+            <p id="editor-load-message" class="editor-load-message" role="status"></p>
+            <div id="editor-content" data-pane="fields" hidden>
+              <div class="editor-switch" role="group" aria-label="选择编辑区域">
+                <button type="button" data-case-pane="fields" aria-pressed="true">编辑字段</button>
+                <button type="button" data-case-pane="evidence" aria-pressed="false">查看原始材料</button>
+              </div>
+              <div class="editor-panes">
+                <div class="editor-fields">
+                  <div class="editor-check" id="editor-missing" hidden></div>
+                  <form id="case-form">
+                    <fieldset id="case-fields">
+                      <legend>案例信息</legend>
+                      <div class="editor-field-group">
+                        <label>案例标题<input name="title" required maxlength="200" /></label>
+                        <label><span>案例年份 <small>可选</small></span><input name="caseYear" type="number" min="1900" max="2100" step="1" /></label>
+                        <label>年龄或年龄段<input name="ageRange" placeholder="按原件填写，未知留空" /></label>
+                        <label>性别<input name="gender" /></label>
+                        <label>自述肤质<input name="skinType" /></label>
+                        <label>护理部位<input name="area" /></label>
+                        <label>回访日期<input name="followUpDate" type="date" /></label>
+                        <div class="full-field source-field"><label>主要困扰<textarea name="concern" rows="2"></textarea></label><div class="field-sources" data-field-sources="concern" hidden></div></div>
+                        <div class="full-field source-field"><label>各部位表现<textarea name="areaDetails" rows="2" placeholder="按部位记录原件中的表现"></textarea></label><div class="field-sources" data-field-sources="areaDetails" hidden></div></div>
+                        <div class="full-field source-field"><label>客户原话<textarea name="followUpQuote" rows="2" placeholder="记录回访时的原话"></textarea></label><div class="field-sources" data-field-sources="followUpQuote" hidden></div></div>
+                          <div class="full-field source-field"><label>反馈变化<textarea name="outcomeSummary" rows="2" placeholder="记录使用后的变化、改善或未改善情况"></textarea></label><div class="field-sources" data-field-sources="outcomeSummary" hidden></div></div>
+                          <div class="full-field source-field"><label>不适与停用情况<textarea name="adverseEvents" rows="2" placeholder="记录不适、停用、调整用法或未提及"></textarea></label><div class="field-sources" data-field-sources="adverseEvents" hidden></div></div>
+                      </div>
+                      <section class="editor-form-section">
+                        <h2>产品与护理记录</h2>
+                        <div class="editor-field-group">
+                          <label>产品 SKU<input name="sku" placeholder="填写已核验的 SKU" /></label>
+                          <label>产品规格与版本<input name="productVersion" placeholder="按原件或商品资料填写" /></label>
+                          <div class="category-field"><span>案例种类</span><details class="case-kinds">
+                            <summary id="edit-category-summary">选择案例种类</summary>
+                            <div id="edit-category-options"></div>
+                          </details></div>
+                          <label>持续时间或使用次数<input name="duration" /></label>
+                          <label>出现规律<input name="symptomPattern" placeholder="例如：换季、反复、首次出现" /></label>
+                          <label>场景或人群<input name="scenario" /></label>
+                          <label>首次使用时间<input name="firstUseDate" type="date" /></label>
+                          <label>实际使用时长<input name="actualDuration" /></label>
+                          <label>累计使用次数<input name="usageCount" /></label>
+                          <div class="full-field source-field"><label>客户目标<textarea name="goal" rows="2"></textarea></label><div class="field-sources" data-field-sources="goal" hidden></div></div>
+                          <div class="full-field source-field"><label>产品与使用体验<textarea name="productExperience" rows="2"></textarea></label><div class="field-sources" data-field-sources="productExperience" hidden></div></div>
+                          <div class="full-field source-field"><label>使用前情况<textarea name="beforeCondition" rows="2"></textarea></label><div class="field-sources" data-field-sources="beforeCondition" hidden></div></div>
+                          <div class="full-field source-field"><label>用法和用量<textarea name="usageMethod" rows="2"></textarea></label><div class="field-sources" data-field-sources="usageMethod" hidden></div></div>
+                          <div class="full-field source-field"><label>图片归属与授权备注<textarea name="authorizationNote" rows="2" placeholder="记录已核对的图片归属、授权渠道或待确认事项"></textarea></label><div class="field-sources" data-field-sources="authorizationNote" hidden></div></div>
+                        </div>
+                      </section>
+                    </fieldset>
+                  </form>
+                </div>
+                <section class="editor-evidence" id="editor-evidence" aria-labelledby="evidence-title">
+                  <div class="evidence-header">
+                    <h2 id="evidence-title">原件对照</h2>
+                    <div class="evidence-actions">
+                      <a class="text-button" id="open-case-source" hidden>下载原件</a>
+                      <input id="case-media-append-input" type="file" accept="image/*" multiple hidden />
+                      <button type="button" class="text-button" id="add-case-media">补充图片</button>
+                    </div>
+                  </div>
+                  <p id="editor-source" class="case-id" hidden></p>
+                  <div class="evidence-modes" role="group" aria-label="材料类型">
+                    <button type="button" id="evidence-show-text" aria-pressed="true">案例原文</button>
+                    <button type="button" id="evidence-show-word" aria-pressed="false" hidden>Word 正文</button>
+                    <button type="button" id="evidence-show-images" aria-pressed="false"><span id="evidence-image-label">图片</span> <span id="evidence-image-count"></span></button>
+                  </div>
+                  <div id="evidence-body"></div>
+                  <div class="excerpt-tools" id="excerpt-tools">
+                    <label for="excerpt-target">摘录到</label>
+                    <select id="excerpt-target"><option value="followUpQuote">客户原话</option><option value="concern">主要困扰</option><option value="goal">客户目标</option><option value="productExperience">产品与使用体验</option></select>
+                    <button type="button" class="button button-quiet" id="append-excerpt" disabled>追加选中文字</button>
+                  </div>
+                  <details id="timeline-panel" class="evidence-timeline" hidden>
+                    <summary>时间线</summary>
+                    <div id="timeline-content"></div>
+                  </details>
+                </section>
+              </div>
+            </div>
+          </article>
+      </section>
+      <section id="view-duplicates" class="view">
+        <header class="catalog-heading"><div><h1>重复复核</h1><p class="page-summary" id="duplicate-count">正在读取候选记录…</p></div></header>
+        <div class="decision-tabs" role="group" aria-label="复核状态"><button type="button" data-decision-tab="pending" aria-pressed="true">待处理</button><button type="button" data-decision-tab="resolved" aria-pressed="false">已处理</button></div>
+        <div id="duplicate-content" class="duplicate-content"></div>
+      </section>
+      <section id="view-review" class="view">
+        <header class="catalog-heading">
+          <div><h1>审核与导出</h1><p class="page-summary" id="review-summary">按处理阶段查看案例。</p></div>
+          <div class="catalog-actions">
+            <label class="channel-label">导出渠道<select id="export-channel"><option value="app">肤小宝 App</option><option value="wechat">微信</option></select></label>
+            <button type="button" class="button button-primary" id="export-button" disabled>导出已审核案例</button>
+          </div>
+        </header>
+        <div class="workboard-stages" id="workboard-stages" role="group" aria-label="处理阶段">
+          <button type="button" data-review-stage="enrichment" aria-controls="review-list" aria-pressed="true" disabled>
+            <span>待补录</span><strong data-review-count>—</strong><small>核对回访日期与产品 SKU</small>
+          </button>
+          <button type="button" data-review-stage="pending" aria-controls="review-list" aria-pressed="false" disabled>
+            <span>待审核</span><strong data-review-count>—</strong><small>核对审核、授权与匿名状态</small>
+          </button>
+          <button type="button" data-review-stage="exportable" aria-controls="review-list" aria-pressed="false" disabled>
+            <span>可导出</span><strong data-review-count>—</strong><small>符合审核、授权与匿名要求</small>
+          </button>
+          <button type="button" data-review-stage="restricted" aria-controls="review-list" aria-pressed="false" disabled>
+            <span>导出受限</span><strong data-review-count>—</strong><small>当前渠道或身份无法导出</small>
+          </button>
+          <button type="button" data-review-stage="revoked" aria-controls="review-list" aria-pressed="false" disabled>
+            <span>已撤回</span><strong data-review-count>—</strong>
+          </button>
+        </div>
+        <section class="workboard-list" aria-labelledby="review-list-title">
+          <header class="workboard-toolbar">
+            <h2 id="review-list-title" tabindex="-1">待补录案例</h2>
+            <div class="workboard-filters">
+              <input id="review-search" type="search" aria-label="搜索处理清单" placeholder="搜索案例" />
+              <select id="review-sort" aria-label="排列顺序">
+                <option value="">最近更新</option>
+                <option value="year" hidden disabled>按年份</option>
+                <option value="kind">按种类</option>
+              </select>
+            </div>
+          </header>
+          <p id="review-message" class="workspace-empty" role="status"></p>
+          <button type="button" class="text-button" id="review-retry" hidden>重新读取</button>
+          <ul id="review-list" class="workboard-cases"></ul>
+          <footer class="workboard-footer" id="review-footer" hidden>
+            <p id="review-range" role="status"></p>
+            <button type="button" class="text-button" id="review-more">显示更多</button>
+          </footer>
+        </section>
+      </section>
+    </main>
+  </div>
+  <dialog id="review-dialog" aria-labelledby="review-dialog-title">
+    <form id="review-form">
+      <header><div><h2 id="review-dialog-title">审核授权</h2><p id="review-target"></p><p id="previous-review" hidden></p></div><button type="button" class="text-button" id="close-review">关闭</button></header>
+      <fieldset><legend>文字与展示范围</legend>
+        <label><input type="checkbox" name="displayAuthorized" required>已核对展示授权</label>
+        <label><input type="checkbox" name="anonymized" required>已核对内容匿名化</label>
+        <div class="review-channels"><span>文字授权渠道</span><label><input type="checkbox" name="scopes" value="app">肤小宝 App</label><label><input type="checkbox" name="scopes" value="wechat">微信</label></div>
+      </fieldset>
+      <fieldset id="review-images"><legend>图片授权</legend>
+        <label><input type="checkbox" name="sourceImagesVerified">已核验原图与展示图</label>
+        <div class="review-channels"><span>图片授权渠道</span><label><input type="checkbox" name="imageScopes" value="app">肤小宝 App</label><label><input type="checkbox" name="imageScopes" value="wechat">微信</label></div>
+      </fieldset>
+      <label class="expiry-label">授权到期时间（可选，本地时间）<input name="expiry" type="datetime-local" step="any"></label>
+      <p id="review-form-status" role="status"></p>
+      <footer><button type="button" class="text-button" id="revoke-review">撤回授权</button><button type="submit" class="button button-primary">确认审核通过</button></footer>
+    </form>
+  </dialog>
+  <template id="local-library-help">
+    <main class="surface-empty">
+      <h1>打开案例库</h1>
+      <p>在 Finder 中双击项目里的「打开案例库.command」，浏览器会自动打开本机案例库。</p>
+      <a class="button button-primary" href="http://127.0.0.1:4173/#/home">进入已启动的工作台</a>
+      <a class="text-button" href="../data/accounts/默认账号.txt">查看本机默认账号</a>
+    </main>
+  </template>
+  <script>
+    if (location.protocol === 'file:') {
+      document.body.replaceChildren(document.getElementById('local-library-help').content.cloneNode(true));
+    } else {
+      import('./runtime-config.js').then(() => import('./app.js'));
+    }
+  </script>
+</body>
+</html>

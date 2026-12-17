@@ -1,0 +1,14 @@
+.handbook { max-width: 1140px; margin: auto; padding: 20px clamp(14px,3vw,42px) 60px; }
+.handbook header { display: flex; justify-content: space-between; padding-bottom: 15px; border-bottom: 1px solid var(--line); }
+.handbook a { color: var(--teal-dark); text-underline-offset: 3px; }
+.guide-columns { display: grid; grid-template-columns: 200px minmax(0,1fr); gap: clamp(16px,3vw,48px); align-items: start; }
+.handbook nav { display: grid; gap: 12px; position: sticky; top: 0; padding-block: 30px; }
+.handbook article { padding: 8px 0; line-height: 1.8; overflow-wrap: anywhere; }
+.handbook h2 { margin: 36px 0 10px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 22px; }
+.handbook li { margin-bottom: 8px; }
+.handbook figure { margin: 18px 0; }
+.handbook img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; display: block; }
+.handbook figcaption { color: var(--muted); font-size: 14px; }
+@media(max-width:740px){.guide-columns { display: block; }.handbook nav { position: static; gap: 6px; padding: 16px 0; }.handbook h1 { font-size: 26px; }}
+
+.handbook header div { display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: end; }

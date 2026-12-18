@@ -22,10 +22,15 @@ const statusLabels = {
 };
 const reviewLabels = { enrichment: '待补录', pending: '待审核', exportable: '可导出', restricted: '导出受限', revoked: '已撤回' };
 
-const profileFields = ['area', 'concern', 'duration', 'goal', 'productExperience', 'ageRange', 'gender', 'skinType', 'areaDetails', 'symptomPattern', 'scenario', 'beforeCondition'];
-const intakeFields = ['caseYear', 'sku', 'followUpDate', 'followUpQuote', 'productVersion', 'firstUseDate', 'actualDuration', 'usageCount', 'usageMethod', 'authorizationNote'];
+const profileFields = ['area', 'areaOther', 'concern', 'duration', 'caseDurationDays', 'goal', 'productExperience', 'ageExact', 'ageRange', 'gender', 'skinType', 'skinTypeOther', 'areaDetails', 'symptomPattern', 'symptomPatternOther', 'scenario', 'beforeCondition'];
+const intakeFields = ['caseYear', 'sku', 'followUpDate', 'reportDate', 'followUpQuote', 'productVersion', 'firstUseDate', 'actualDuration', 'usageCount', 'usageMethod', 'authorizationNote'];
+const ageRanges = [['', '请选择年龄段'], ['0-17', '未成年人（0–17岁）'], ['18-24', '18–24岁'], ['25-34', '25–34岁'], ['35-44', '35–44岁'], ['45-54', '45–54岁'], ['55+', '55岁及以上'], ['unknown', '未知']];
+const productOptions = [['sku-6665', '水光 6665'], ['sku-repair', '修护精华'], ['sku-cleanser', '温和洁面'], ['sku-sunscreen', '防晒乳']];
+const productBundles = [['bundle-6665', '水光 6665 组合（套装）'], ['bundle-repair', '修护基础组合']];
+const ageRangeFor = age => age >= 0 && age <= 17 ? '0-17' : age <= 24 ? '18-24' : age <= 34 ? '25-34' : age <= 44 ? '35-44' : age <= 54 ? '45-54' : '55+';
+const durationMinimum = value => { const matches = String(value || '').match(/\d+(?:\.\d+)?/g); return matches?.length ? Math.max(...matches.map(Number)) : ''; };
 const sourceFieldControls = {
-  '年龄或年龄段': 'ageRange', '性别': 'gender', '肤质': 'skinType', '主要困扰': 'concern',
+  '年龄或年龄段': 'ageRange', '准确年龄': 'ageExact', '性别': 'gender', '肤质': 'skinType', '主要困扰': 'concern',
   '具体部位': 'area', '各部位表现': 'areaDetails', '症状持续时间': 'duration', '出现规律': 'symptomPattern',
   '场景或人群': 'scenario', '客户目标': 'goal', '使用前情况': 'beforeCondition', '产品 SKU': 'sku',
   '产品规格与版本': 'productVersion', '首次使用时间': 'firstUseDate', '实际使用时长': 'actualDuration',
@@ -611,8 +616,23 @@ export function createWorkspace({ $, $$, escapeHtml, toast, setView, navigation,
   function renderEditor(entry) {
     updateEditorIdentity(entry);
     getField('title').value = entry.title || '';
-    for (const name of profileFields) getField(name).value = entry.profile?.[name] || '';
+    for (const name of profileFields) getField(name).value = entry.profile?.[name] ?? '';
     for (const name of intakeFields) getField(name).value = entry.intake?.[name] || '';
+    for (const name of ['gender', 'skinType', 'area', 'symptomPattern']) {
+      const value = entry.profile?.[name] || '';
+      const field = getField(name);
+      if (value && ![...field.options].some(option => option.value === value)) field.add(new Option(value + '（历史记录）', value));
+    }
+    const ageExact = entry.profile?.ageExact ?? entry.profile?.age ?? '';
+    getField('ageExact').value = ageExact;
+    const ageRange = getField('ageRange').value;
+    if (ageRange && ![...getField('ageRange').options].some(option => option.value === ageRange)) getField('ageRange').add(new Option(ageRange + '（历史记录）', ageRange));
+    if (!ageRange && Number.isFinite(Number(ageExact))) getField('ageRange').value = ageRangeFor(Number(ageExact));
+    if (!getField('caseDurationDays').value && entry.profile?.duration) getField('caseDurationDays').value = durationMinimum(entry.profile.duration);
+    for (const name of ['productSelections', 'productBundles']) {
+      const selected = Array.isArray(entry.intake?.[name]) ? entry.intake[name] : [];
+      [...getField(name).options].forEach(option => { option.selected = selected.includes(option.value); });
+    }
     getField('outcomeSummary').value = entry.outcome?.summary || '';
     getField('adverseEvents').value = entry.outcome?.adverseEvents || '';
     getField('caseYear').value = year(entry);
@@ -639,7 +659,9 @@ export function createWorkspace({ $, $$, escapeHtml, toast, setView, navigation,
     evidence.index = 0;
     evidence.mode = entry.ocr?.text || entry.startingSituation || !entry.sourceImages?.length ? 'text' : 'images';
     updateMissingFields();
+    updateConditionalFields();
     renderEvidence();
+    loadEditLog(entry.id);
     setSaveState(edit.readOnly ? '只读 · 修改需要审核人权限' : '');
   }
 
@@ -662,6 +684,17 @@ export function createWorkspace({ $, $$, escapeHtml, toast, setView, navigation,
     $('#edit-category-summary').textContent = checked.length
       ? checked.map(input => categories.get(input.value) || input.value).join('、')
       : '选择种类';
+  }
+
+  function selectedValues(name) {
+    return [...getField(name).selectedOptions].map(option => option.value);
+  }
+
+  function updateConditionalFields() {
+    for (const name of ['skinType', 'area', 'symptomPattern']) {
+      const row = document.querySelector(`[data-other-for="${name}"]`);
+      if (row) row.hidden = getField(name).value !== '其他';
+    }
   }
 
   function renderEvidence() {
@@ -710,7 +743,7 @@ export function createWorkspace({ $, $$, escapeHtml, toast, setView, navigation,
         if (!evidence.controller) readWord(entry.id);
       }
     } else if (evidence.mode === 'images') {
-      if (images.length) evidence.disposeGallery = mountGallery(body, images, evidence.index, index => { evidence.index = index; });
+      if (images.length) evidence.disposeGallery = mountGallery(body, images, evidence.index, index => { evidence.index = index; }, { onDelete: edit.readOnly ? null : deleteMedia });
       else addText('无图，此案例尚未关联原图。');
     } else {
       const parts = evidence.submissionText?.parts || [];
@@ -758,6 +791,26 @@ export function createWorkspace({ $, $$, escapeHtml, toast, setView, navigation,
       ${item.date ? `<time>${escapeHtml(item.date)}</time>` : ''}
       ${item.sourcePosition != null ? `<small>原文位置 ${escapeHtml(item.sourcePosition)}</small>` : ''}
       <p class="evidence-text">${escapeHtml(item.quote || '')}</p></article>`).join('');
+  }
+
+  async function deleteMedia(index) {
+    if (!edit.entry || edit.busy || edit.readOnly) return;
+    if (!window.confirm('删除这张补充图片？删除后会从案例展示中移除，并保留修改记录。')) return;
+    edit.busy = true;
+    setSaveState('正在删除图片…');
+    try {
+      const result = await getJson(`/api/cases/${encodeURIComponent(edit.entry.id)}/media/${index}`, { method: 'DELETE' });
+      edit.entry = result.case;
+      queue.cases = queue.cases.map(item => item.id === edit.entry.id ? edit.entry : item);
+      evidence.index = Math.max(0, Math.min(index, (edit.entry.sourceImages?.length || 1) - 1));
+      renderEvidence();
+      toast('图片已删除', 'success');
+    } catch (error) {
+      toast(error.message, 'error');
+    } finally {
+      edit.busy = false;
+      setSaveState(edit.dirty ? '有未保存的修改' : '已保存', edit.dirty ? 'dirty' : '');
+    }
   }
 
   function resetEvidence() {
@@ -823,6 +876,16 @@ export function createWorkspace({ $, $$, escapeHtml, toast, setView, navigation,
     } finally {
       if (controller === evidence.controller) evidence.controller = null;
     }
+  }
+
+  async function loadEditLog(caseId) {
+    const target = $('#edit-log-content');
+    target.innerHTML = '<p class="case-id">正在读取修改记录…</p>';
+    try {
+      const { logs } = await getJson(`/api/cases/${encodeURIComponent(caseId)}/log`);
+      if (!logs.length) { target.innerHTML = '<p class="case-id">暂无修改记录。</p>'; return; }
+      target.innerHTML = logs.map(log => `<article><strong>${escapeHtml(log.userName || log.userId || '当前用户')}</strong><time>${escapeHtml(new Date(log.changedAt).toLocaleString('zh-CN'))}</time><small>${escapeHtml(log.action || 'update')} · ${escapeHtml((log.changes || []).map(change => change.field).join('、'))}</small></article>`).join('');
+    } catch { target.innerHTML = '<p class="case-id">修改记录暂时无法读取。</p>'; }
   }
 
   function captureExcerpt() {
@@ -896,6 +959,22 @@ export function createWorkspace({ $, $$, escapeHtml, toast, setView, navigation,
     const outcome = { ...entry.outcome };
     for (const name of profileFields) profile[name] = value(name);
     for (const name of intakeFields) intake[name] = value(name);
+    intake.productSelections = selectedValues('productSelections');
+    intake.productBundles = selectedValues('productBundles');
+    const age = value('ageExact');
+    if (age && (!/^\d+$/.test(age) || Number(age) > 120)) {
+      getField('ageExact').focus();
+      setSaveState('准确年龄需填写 0–120 的整数', 'error');
+      return;
+    }
+    for (const name of ['caseDurationDays', 'actualDuration', 'usageCount']) {
+      const raw = value(name);
+      if (raw && (!/^\d+$/.test(raw) || Number(raw) < 0)) {
+        getField(name).focus();
+        setSaveState('时长和次数需填写不小于 0 的整数', 'error');
+        return;
+      }
+    }
     outcome.summary = value('outcomeSummary');
     outcome.adverseEvents = value('adverseEvents');
     const completedSourceFields = new Set(entry.intake?.sourceCompletedFields || []);
@@ -923,12 +1002,14 @@ export function createWorkspace({ $, $$, escapeHtml, toast, setView, navigation,
         body: JSON.stringify({ title, profile, intake, outcome, categoryIds: ids, expectedUpdatedAt: entry.updatedAt })
       });
       edit.entry = result.case;
+      queue.cases = queue.cases.map(item => item.id === edit.entry.id ? edit.entry : item);
       edit.dirty = false;
       fieldSources.load(edit.entry.intake?.excerptSources);
       queue.cases = queue.cases.map(item => item.id === entry.id ? edit.entry : item);
       updateEditorIdentity(edit.entry);
       updateQueue();
       renderEvidence();
+      loadEditLog(entry.id);
       setSaveState('已保存');
     } catch (error) {
       const reasons = { 403: '此案例需要审核人权限，修改已保留。', 409: '案例已被更新。请保留自己的修改，重新打开案例后核对。' };
@@ -963,6 +1044,7 @@ export function createWorkspace({ $, $$, escapeHtml, toast, setView, navigation,
         body: JSON.stringify({ files: media })
       });
       edit.entry = result.case;
+      queue.cases = queue.cases.map(item => item.id === edit.entry.id ? edit.entry : item);
       evidence.mode = 'images';
       evidence.index = Math.max(0, result.case.sourceImages.length - result.added);
       showEvidence(true);
@@ -1044,12 +1126,14 @@ export function createWorkspace({ $, $$, escapeHtml, toast, setView, navigation,
     $('#add-case-media').onclick = () => $('#case-media-append-input').click();
     $('#case-media-append-input').addEventListener('change', addMedia);
     form.addEventListener('input', () => {
+      if (document.activeElement?.name === 'ageExact' && /^\d+$/.test(getField('ageExact').value)) getField('ageRange').value = ageRangeFor(Number(getField('ageExact').value));
       edit.dirty = true;
       fieldSources.render();
       updateCategorySummary();
       updateMissingFields();
       setSaveState('有未保存的修改', 'dirty');
     });
+    form.addEventListener('change', () => { updateConditionalFields(); });
     form.addEventListener('submit', saveCase);
     const filterReview = () => {
       review.limit = 6;

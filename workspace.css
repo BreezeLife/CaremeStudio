@@ -103,7 +103,7 @@
 
 .catalog-filters :is(input, select),
 .workboard-filters :is(input, select),
-.editor-field-group :is(input, textarea) {
+.editor-field-group :is(input, textarea, select) {
   min-width: 0;
   width: 100%;
   min-height: 42px;
@@ -295,6 +295,9 @@
 .editor-field-group label small { color: var(--workspace-muted); font-size: .8125rem; font-weight: 500; }
 .category-field { display: grid; align-content: start; gap: 6px; font-size: .875rem; font-weight: 600; }
 .editor-field-group textarea { resize: vertical; }
+.editor-field-group select[multiple] { min-height: 108px; }
+.field-hint { color: var(--workspace-muted); font-size: .8125rem; font-weight: 500; }
+.product-picker { display: grid; gap: 4px; }
 .editor-form-section { margin-top: 24px; border-top: 1px solid var(--workspace-line); padding-top: 16px; }
 .case-kinds { padding: 10px 12px; border: 1px solid #a5b9ac; border-radius: 8px; overflow-wrap: anywhere; }
 .case-kinds summary { font-size: .875rem; }

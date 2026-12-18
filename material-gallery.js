@@ -1,13 +1,13 @@
 import { apiFetch } from './session.js';
 
-export function mountGallery(container, images, initial, onMove) {
+export function mountGallery(container, images, initial, onMove, options = {}) {
   const figure = document.createElement('figure');
   figure.className = 'evidence-image';
   figure.innerHTML = `<div class="material-frame">
       <div class="material-status"><p role="status"></p><button type="button" class="text-button" data-image-retry hidden>重新加载</button></div>
     </div>
     <figcaption><button type="button" class="text-button" data-image-step="-1">上一张</button>
-    <a class="text-button" target="_blank" rel="noopener" hidden>查看原图</a><span></span>
+    <a class="text-button" target="_blank" rel="noopener" hidden>查看原图</a><button type="button" class="text-button" data-image-delete hidden>删除这张图</button><span></span>
     <button type="button" class="text-button" data-image-step="1">下一张</button></figcaption>`;
   container.append(figure);
   const frame = figure.querySelector('.material-frame');
@@ -15,6 +15,7 @@ export function mountGallery(container, images, initial, onMove) {
   const message = status.querySelector('p');
   const retry = status.querySelector('button');
   const link = figure.querySelector('a');
+  const remove = figure.querySelector('[data-image-delete]');
   const prev = figure.querySelector('[data-image-step="-1"]');
   const next = figure.querySelector('[data-image-step="1"]');
   let index = Math.max(0, Math.min(initial, images.length - 1));
@@ -39,6 +40,7 @@ export function mountGallery(container, images, initial, onMove) {
     figure.querySelector('figcaption span').textContent = (index + 1) + ' / ' + images.length;
     link.hidden = true;
     link.removeAttribute('href');
+    remove.hidden = !options.onDelete;
     retry.hidden = true;
     status.hidden = false;
     message.textContent = '正在加载图片…';
@@ -78,6 +80,7 @@ export function mountGallery(container, images, initial, onMove) {
   }
 
   retry.onclick = show;
+  remove.onclick = () => options.onDelete?.(index, images[index]);
   function step(delta) {
     index += delta;
     show();

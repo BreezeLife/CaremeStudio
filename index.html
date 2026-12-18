@@ -218,11 +218,15 @@
                       <div class="editor-field-group">
                         <label>案例标题<input name="title" required maxlength="200" /></label>
                         <label><span>案例年份 <small>可选</small></span><input name="caseYear" type="number" min="1900" max="2100" step="1" /></label>
-                        <label>年龄或年龄段<input name="ageRange" placeholder="按原件填写，未知留空" /></label>
-                        <label>性别<input name="gender" /></label>
-                        <label>自述肤质<input name="skinType" /></label>
-                        <label>护理部位<input name="area" /></label>
+                        <label><span>准确年龄 <small>填写后自动匹配年龄段</small></span><input name="ageExact" type="number" min="0" max="120" step="1" placeholder="例如 32" /></label>
+                        <label><span>年龄段 <small>没有准确年龄时手动选择</small></span><select name="ageRange"><option value="">请选择年龄段</option><option value="0-17">未成年人（0–17岁）</option><option value="18-24">18–24岁</option><option value="25-34">25–34岁</option><option value="35-44">35–44岁</option><option value="45-54">45–54岁</option><option value="55+">55岁及以上</option><option value="unknown">未知</option></select></label>
+                        <label><span>性别 <small>可选</small></span><select name="gender"><option value="">请选择</option><option>女</option><option>男</option><option>其他</option><option>未知</option></select></label>
+                        <label><span>自述肤质 <small>已有选项请选择</small></span><select name="skinType"><option value="">请选择</option><option>干性</option><option>油性</option><option>混合性</option><option>中性</option><option>敏感性</option><option>不确定</option><option>其他</option></select></label>
+                        <label data-other-for="skinType" hidden>其他肤质<input name="skinTypeOther" placeholder="请补充肤质描述" /></label>
+                        <label><span>护理部位 <small>已有选项请选择</small></span><select name="area"><option value="">请选择</option><option>面部</option><option>额头</option><option>双颊</option><option>鼻部</option><option>下巴</option><option>眼周</option><option>颈部</option><option>身体</option><option>其他</option></select></label>
+                        <label data-other-for="area" hidden>其他部位<input name="areaOther" placeholder="请补充护理部位" /></label>
                         <label>回访日期<input name="followUpDate" type="date" /></label>
+                        <label><span>案例汇报时间 <small>聊天或回访记录时间</small></span><input name="reportDate" type="datetime-local" /></label>
                         <div class="full-field source-field"><label>主要困扰<textarea name="concern" rows="2"></textarea></label><div class="field-sources" data-field-sources="concern" hidden></div></div>
                         <div class="full-field source-field"><label>各部位表现<textarea name="areaDetails" rows="2" placeholder="按部位记录原件中的表现"></textarea></label><div class="field-sources" data-field-sources="areaDetails" hidden></div></div>
                         <div class="full-field source-field"><label>客户原话<textarea name="followUpQuote" rows="2" placeholder="记录回访时的原话"></textarea></label><div class="field-sources" data-field-sources="followUpQuote" hidden></div></div>
@@ -232,18 +236,22 @@
                       <section class="editor-form-section">
                         <h2>产品与护理记录</h2>
                         <div class="editor-field-group">
-                          <label>产品 SKU<input name="sku" placeholder="填写已核验的 SKU" /></label>
+                          <div class="full-field product-picker"><label><span>单品 SKU <small>可多选</small></span><select name="productSelections" multiple size="4"><option value="sku-6665">水光 6665</option><option value="sku-repair">修护精华</option><option value="sku-cleanser">温和洁面</option><option value="sku-sunscreen">防晒乳</option></select></label><small class="field-hint">按住 Ctrl/⌘ 可多选。历史 SKU 会保留在核验 SKU 中。</small></div>
+                          <div class="full-field product-picker"><label><span>产品组合 / 套装 <small>可多选</small></span><select name="productBundles" multiple size="3"><option value="bundle-6665">水光 6665 组合（套装）</option><option value="bundle-repair">修护基础组合</option></select></label></div>
+                          <label><span>核验 SKU <small>兼容历史记录</small></span><input name="sku" placeholder="例如：6665；多个用逗号分隔" /></label>
                           <label>产品规格与版本<input name="productVersion" placeholder="按原件或商品资料填写" /></label>
                           <div class="category-field"><span>案例种类</span><details class="case-kinds">
                             <summary id="edit-category-summary">选择案例种类</summary>
                             <div id="edit-category-options"></div>
                           </details></div>
-                          <label>持续时间或使用次数<input name="duration" /></label>
-                          <label>出现规律<input name="symptomPattern" placeholder="例如：换季、反复、首次出现" /></label>
+                          <label><span>案例时长（天） <small>按汇报内容记录至少持续天数</small></span><input name="caseDurationDays" type="number" min="0" max="36500" step="1" placeholder="例如 3" /></label>
+                          <label><span>原始时长描述 <small>保留原文范围</small></span><input name="duration" placeholder="例如：1–3天" /></label>
+                          <label><span>出现规律 <small>已有规律请选择</small></span><select name="symptomPattern"><option value="">请选择</option><option>首次出现</option><option>反复出现</option><option>换季出现</option><option>使用后出现</option><option>持续存在</option><option>其他</option></select></label>
+                          <label data-other-for="symptomPattern" hidden>其他规律<input name="symptomPatternOther" placeholder="请补充出现规律" /></label>
                           <label>场景或人群<input name="scenario" /></label>
                           <label>首次使用时间<input name="firstUseDate" type="date" /></label>
-                          <label>实际使用时长<input name="actualDuration" /></label>
-                          <label>累计使用次数<input name="usageCount" /></label>
+                          <label><span>实际使用时长（天） <small>仅填写数字</small></span><input name="actualDuration" type="number" min="0" max="36500" step="1" placeholder="例如 14" /></label>
+                          <label><span>累计使用次数 <small>仅填写数字</small></span><input name="usageCount" type="number" min="0" max="100000" step="1" placeholder="例如 20" /></label>
                           <div class="full-field source-field"><label>客户目标<textarea name="goal" rows="2"></textarea></label><div class="field-sources" data-field-sources="goal" hidden></div></div>
                           <div class="full-field source-field"><label>产品与使用体验<textarea name="productExperience" rows="2"></textarea></label><div class="field-sources" data-field-sources="productExperience" hidden></div></div>
                           <div class="full-field source-field"><label>使用前情况<textarea name="beforeCondition" rows="2"></textarea></label><div class="field-sources" data-field-sources="beforeCondition" hidden></div></div>
@@ -278,6 +286,10 @@
                   <details id="timeline-panel" class="evidence-timeline" hidden>
                     <summary>时间线</summary>
                     <div id="timeline-content"></div>
+                  </details>
+                  <details id="edit-log-panel" class="evidence-timeline">
+                    <summary>修改记录</summary>
+                    <div id="edit-log-content"><p class="case-id">正在读取修改记录…</p></div>
                   </details>
                 </section>
               </div>

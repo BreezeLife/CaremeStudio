@@ -92,7 +92,7 @@ export function createWorkspace({ $, $$, escapeHtml, toast, setView, navigation,
   }
 
   function loadProducts() {
-    productRequest ||= getJson('/api/products').then(result => { products = Array.isArray(result.products) ? result.products : []; }).catch(error => { productRequest = null; throw error; });
+    productRequest ||= getJson('/api/products').then(result => { products = Array.isArray(result.products) ? result.products : []; }).catch(() => { productRequest = null; products = []; return null; });
     return productRequest;
   }
 

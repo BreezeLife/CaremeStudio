@@ -242,6 +242,15 @@ function renderInbox() {
 }
 
 function bind() {
+  const shell = $('.app-shell');
+  const sidebarToggle = $('#sidebar-toggle');
+  if (localStorage.getItem('careme-sidebar-collapsed') === '1') shell.classList.add('sidebar-collapsed');
+  sidebarToggle.onclick = () => {
+    const collapsed = shell.classList.toggle('sidebar-collapsed');
+    localStorage.setItem('careme-sidebar-collapsed', collapsed ? '1' : '0');
+    sidebarToggle.setAttribute('aria-pressed', String(collapsed));
+    sidebarToggle.setAttribute('aria-label', collapsed ? '展开侧栏' : '收起侧栏');
+  };
   $$('.nav-item').forEach(link => link.onclick = event => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
     event.preventDefault();

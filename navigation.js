@@ -18,6 +18,7 @@ function address({ view, options }) {
 export function createNavigation({ open, canLeave, readPage }) {
   let current;
   let timer;
+  let pendingAction = null;
   const snapshots = new Map();
 
   function entry(view, options = {}, index = 0) {
@@ -45,16 +46,20 @@ export function createNavigation({ open, canLeave, readPage }) {
   function navigate(view, options = {}) {
     if (!views.has(view)) return;
     if (view === current.view && view === 'organize' && (!options.caseId || options.caseId === current.options.caseId)) return;
-    if (!canLeave()) return;
-    remember();
-    if (view === current.view && view !== 'organize') {
-      show(current);
-      return;
-    }
-    const next = entry(view, options, current.index + 1);
-    next.parent = current.view;
-    history.pushState(next, '', address(next));
-    show(next);
+    const action = () => {
+      remember();
+      if (view === current.view && view !== 'organize') {
+        show(current);
+        return;
+      }
+      const next = entry(view, options, current.index + 1);
+      next.parent = current.view;
+      history.pushState(next, '', address(next));
+      show(next);
+    };
+    if (!canLeave()) { pendingAction = action; return; }
+    pendingAction = null;
+    action();
   }
 
   function start() {
@@ -68,7 +73,10 @@ export function createNavigation({ open, canLeave, readPage }) {
       const target = event.state?.studio ? event.state : null;
       if (target?.key === current.key) return;
       if (!canLeave()) {
-        if (target && target.index !== current.index) history.go(current.index - target.index);
+        if (target && target.index !== current.index) {
+          pendingAction = () => history.go(target.index - current.index);
+          history.go(current.index - target.index);
+        }
         else history.replaceState(current, '', address(current));
         return;
       }
@@ -95,5 +103,13 @@ export function createNavigation({ open, canLeave, readPage }) {
     else navigate(view);
   }
 
-  return { start, navigate, selectedCase, returnTo, remember, updateSoon };
+  function proceedPending() {
+    const action = pendingAction;
+    pendingAction = null;
+    action?.();
+  }
+
+  function defer(action) { pendingAction = action; }
+
+  return { start, navigate, selectedCase, returnTo, remember, updateSoon, proceedPending, defer };
 }

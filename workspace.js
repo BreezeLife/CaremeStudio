@@ -527,10 +527,18 @@ export function createWorkspace({ $, $$, escapeHtml, toast, setView, navigation,
     if (edit.busy || $('#review-form').inert) return false;
     const dialog = $('#review-dialog');
     if (dialog.open) {
-      if (!window.confirm('离开审核将放弃本次尚未提交的授权选择。继续离开？')) return false;
-      dialog.close();
+      const prompt = $('#leave-dialog');
+      $('#leave-dialog-title').textContent = '退出审核确认';
+      $('#leave-dialog-copy').textContent = '离开审核会放弃尚未提交的授权选择。';
+      prompt.showModal();
+      return false;
     }
-    return !edit.dirty || window.confirm('当前案例有未保存的修改。离开会放弃这些修改。');
+    if (!edit.dirty) return true;
+    const prompt = $('#leave-dialog');
+    $('#leave-dialog-title').textContent = '有未保存的修改';
+    $('#leave-dialog-copy').textContent = '离开当前案例会放弃尚未保存的修改。';
+    prompt.showModal();
+    return false;
   }
 
   function choosePane(pane) {
@@ -558,7 +566,11 @@ export function createWorkspace({ $, $$, escapeHtml, toast, setView, navigation,
   }
 
   async function selectCase(caseId, { force = false } = {}) {
-    if (!force && (caseId === edit.id || !canLeave())) return;
+    if (!force && caseId === edit.id) return;
+    if (!force && !canLeave()) {
+      navigation.defer(() => selectCase(caseId, { force: true }));
+      return;
+    }
     const request = ++edit.request;
     resetEvidence();
     Object.assign(edit, { id: caseId || '', entry: null, dirty: false });
@@ -631,7 +643,7 @@ export function createWorkspace({ $, $$, escapeHtml, toast, setView, navigation,
     if (!getField('caseDurationDays').value && entry.profile?.duration) getField('caseDurationDays').value = durationMinimum(entry.profile.duration);
     for (const name of ['productSelections', 'productBundles']) {
       const selected = Array.isArray(entry.intake?.[name]) ? entry.intake[name] : [];
-      [...getField(name).options].forEach(option => { option.selected = selected.includes(option.value); });
+      $$(`[name="${name}"]`, form).forEach(option => { option.checked = selected.includes(option.value); });
     }
     getField('outcomeSummary').value = entry.outcome?.summary || '';
     getField('adverseEvents').value = entry.outcome?.adverseEvents || '';
@@ -643,10 +655,10 @@ export function createWorkspace({ $, $$, escapeHtml, toast, setView, navigation,
     const extra = ids.filter(id => !visible.has(id));
     const groups = extra.length ? [...categoryGroups, ['其他已有种类', extra]] : categoryGroups;
     $('#edit-category-options').innerHTML = groups.map(([label, options]) => `
-      <fieldset class="category-options"><legend>${escapeHtml(label)}</legend>
+      <fieldset class="category-options"><legend>${escapeHtml(label)}</legend><div class="category-card-grid">
         ${options.filter(id => categories.has(id) || extra.includes(id)).map(id => `
-          <label><input type="checkbox" name="categoryIds" value="${escapeHtml(id)}" ${ids.includes(id) ? 'checked' : ''} />
-            ${escapeHtml(categories.get(id) || id)}</label>`).join('')}
+          <label class="category-card"><input type="checkbox" name="categoryIds" value="${escapeHtml(id)}" ${ids.includes(id) ? 'checked' : ''} />
+            <span>${escapeHtml(categories.get(id) || id)}</span><i aria-hidden="true">✓</i></label>`).join('')}</div>
       </fieldset>`).join('');
     $('.case-kinds').open = false;
     updateCategorySummary();
@@ -687,7 +699,7 @@ export function createWorkspace({ $, $$, escapeHtml, toast, setView, navigation,
   }
 
   function selectedValues(name) {
-    return [...getField(name).selectedOptions].map(option => option.value);
+    return $$(`[name="${name}"]:checked`, form).map(option => option.value);
   }
 
   function updateConditionalFields() {
@@ -795,7 +807,14 @@ export function createWorkspace({ $, $$, escapeHtml, toast, setView, navigation,
 
   async function deleteMedia(index) {
     if (!edit.entry || edit.busy || edit.readOnly) return;
-    if (!window.confirm('删除这张补充图片？删除后会从案例展示中移除，并保留修改记录。')) return;
+    if (!arguments[1]) {
+      edit.pendingPromptAction = () => deleteMedia(index, true);
+      $('#leave-dialog-title').textContent = '删除这张图片？';
+      $('#leave-dialog-copy').textContent = '图片会从案例展示中移除，底层文件和修改记录仍会保留。';
+      $('#leave-confirm').textContent = '删除图片';
+      $('#leave-dialog').showModal();
+      return;
+    }
     edit.busy = true;
     setSaveState('正在删除图片…');
     try {
@@ -1060,6 +1079,20 @@ export function createWorkspace({ $, $$, escapeHtml, toast, setView, navigation,
   }
 
   function bind() {
+    $('#leave-cancel').onclick = () => { edit.pendingPromptAction = null; $('#leave-dialog').close(); $('#leave-confirm').textContent = '放弃并离开'; };
+    $('#leave-confirm').onclick = () => {
+      $('#leave-dialog').close();
+      if (edit.pendingPromptAction) {
+        const action = edit.pendingPromptAction;
+        edit.pendingPromptAction = null;
+        $('#leave-confirm').textContent = '放弃并离开';
+        action();
+        return;
+      }
+      $('#review-dialog').open && $('#review-dialog').close();
+      edit.dirty = false;
+      navigation.proceedPending();
+    };
     for (const id of ['library-year', 'library-kind']) {
       $(`#${id}`).addEventListener('change', filterCatalog);
     }

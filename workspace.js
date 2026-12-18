@@ -25,8 +25,6 @@ const reviewLabels = { enrichment: '待补录', pending: '待审核', exportable
 const profileFields = ['area', 'areaOther', 'concern', 'duration', 'caseDurationDays', 'goal', 'productExperience', 'ageExact', 'ageRange', 'gender', 'skinType', 'skinTypeOther', 'areaDetails', 'symptomPattern', 'symptomPatternOther', 'scenario', 'beforeCondition'];
 const intakeFields = ['caseYear', 'sku', 'followUpDate', 'reportDate', 'followUpQuote', 'productVersion', 'firstUseDate', 'actualDuration', 'usageCount', 'usageMethod', 'authorizationNote'];
 const ageRanges = [['', '请选择年龄段'], ['0-17', '未成年人（0–17岁）'], ['18-24', '18–24岁'], ['25-34', '25–34岁'], ['35-44', '35–44岁'], ['45-54', '45–54岁'], ['55+', '55岁及以上'], ['unknown', '未知']];
-const productOptions = [['sku-6665', '水光 6665'], ['sku-repair', '修护精华'], ['sku-cleanser', '温和洁面'], ['sku-sunscreen', '防晒乳']];
-const productBundles = [['bundle-6665', '水光 6665 组合（套装）'], ['bundle-repair', '修护基础组合']];
 const ageRangeFor = age => age >= 0 && age <= 17 ? '0-17' : age <= 24 ? '18-24' : age <= 34 ? '25-34' : age <= 44 ? '35-44' : age <= 54 ? '45-54' : '55+';
 const durationMinimum = value => { const matches = String(value || '').match(/\d+(?:\.\d+)?/g); return matches?.length ? Math.max(...matches.map(Number)) : ''; };
 const sourceFieldControls = {
@@ -59,6 +57,8 @@ export function createWorkspace({ $, $$, escapeHtml, toast, setView, navigation,
   let returnView = 'library';
   let categories;
   let categoryRequest;
+  let products = [];
+  let productRequest;
 
   async function getJson(url, options) {
     const response = await apiFetch(url, options);
@@ -89,6 +89,11 @@ export function createWorkspace({ $, $$, escapeHtml, toast, setView, navigation,
       throw error;
     });
     return categoryRequest;
+  }
+
+  function loadProducts() {
+    productRequest ||= getJson('/api/products').then(result => { products = Array.isArray(result.products) ? result.products : []; }).catch(error => { productRequest = null; throw error; });
+    return productRequest;
   }
 
   function categoryIds(entry) {
@@ -198,7 +203,7 @@ export function createWorkspace({ $, $$, escapeHtml, toast, setView, navigation,
     list.setAttribute('aria-busy', 'true');
     $('#library-case-status').textContent = '正在读取案例…';
     try {
-      const [data] = await Promise.all([getJson('/api/cases'), loadCategories()]);
+      const [data] = await Promise.all([getJson('/api/cases'), loadCategories(), loadProducts()]);
       if (request !== catalog.request) return;
       catalog.cases = data.cases;
       catalog.loaded = true;
@@ -641,10 +646,13 @@ export function createWorkspace({ $, $$, escapeHtml, toast, setView, navigation,
     if (ageRange && ![...getField('ageRange').options].some(option => option.value === ageRange)) getField('ageRange').add(new Option(ageRange + '（历史记录）', ageRange));
     if (!ageRange && Number.isFinite(Number(ageExact))) getField('ageRange').value = ageRangeFor(Number(ageExact));
     if (!getField('caseDurationDays').value && entry.profile?.duration) getField('caseDurationDays').value = durationMinimum(entry.profile.duration);
+    renderProductChoices(entry);
     for (const name of ['productSelections', 'productBundles']) {
       const selected = Array.isArray(entry.intake?.[name]) ? entry.intake[name] : [];
       $$(`[name="${name}"]`, form).forEach(option => { option.checked = selected.includes(option.value); });
     }
+    const areaValues = Array.isArray(entry.profile?.areaSelections) ? entry.profile.areaSelections : String(entry.profile?.area || '').split(/[、,，]/).map(value => value.trim()).filter(Boolean);
+    $$('[name="areaSelections"]', form).forEach(option => { option.checked = areaValues.includes(option.value); });
     getField('outcomeSummary').value = entry.outcome?.summary || '';
     getField('adverseEvents').value = entry.outcome?.adverseEvents || '';
     getField('caseYear').value = year(entry);
@@ -671,6 +679,7 @@ export function createWorkspace({ $, $$, escapeHtml, toast, setView, navigation,
     evidence.index = 0;
     evidence.mode = entry.ocr?.text || entry.startingSituation || !entry.sourceImages?.length ? 'text' : 'images';
     updateMissingFields();
+    updateAreaValue();
     updateConditionalFields();
     renderEvidence();
     loadEditLog(entry.id);
@@ -698,15 +707,34 @@ export function createWorkspace({ $, $$, escapeHtml, toast, setView, navigation,
       : '选择种类';
   }
 
+  function renderProductChoices(entry) {
+    const selectedProducts = new Set(Array.isArray(entry.intake?.productSelections) ? entry.intake.productSelections : []);
+    const selectedBundles = new Set(Array.isArray(entry.intake?.productBundles) ? entry.intake.productBundles : []);
+    const known = new Set(products.map(product => product.id));
+    const legacy = [...selectedProducts].filter(id => !known.has(id));
+    const options = products.filter(product => product.kind !== 'bundle').map(product => `<label class="choice-card"><input type="checkbox" name="productSelections" value="${escapeHtml(product.id)}" ${selectedProducts.has(product.id) ? 'checked' : ''}><span>${escapeHtml(product.name)}${product.sku ? ` · ${escapeHtml(product.sku)}` : ' · SKU待核验'}</span></label>`);
+    for (const id of legacy) options.push(`<label class="choice-card"><input type="checkbox" name="productSelections" value="${escapeHtml(id)}" checked><span>${escapeHtml(id)} · 历史记录</span></label>`);
+    $('#product-selection-options').innerHTML = options.length ? options.join('') : '<p class="field-hint">当前资料中还没有可用的产品名称，请在核验 SKU 中填写并保存。</p>';
+    const bundles = products.filter(product => product.kind === 'bundle');
+    $('#product-bundle-options').innerHTML = bundles.length ? bundles.map(product => `<label class="choice-card"><input type="checkbox" name="productBundles" value="${escapeHtml(product.id)}" ${selectedBundles.has(product.id) ? 'checked' : ''}><span>${escapeHtml(product.name)}</span></label>`).join('') : '<p class="field-hint">当前没有已登记的产品组合。确认组合后可在产品目录中新增。</p>';
+  }
+
   function selectedValues(name) {
     return $$(`[name="${name}"]:checked`, form).map(option => option.value);
   }
 
   function updateConditionalFields() {
-    for (const name of ['skinType', 'area', 'symptomPattern']) {
+    for (const name of ['skinType', 'symptomPattern']) {
       const row = document.querySelector(`[data-other-for="${name}"]`);
       if (row) row.hidden = getField(name).value !== '其他';
     }
+    const areaOther = document.querySelector('[data-other-for="area"]');
+    if (areaOther) areaOther.hidden = !$$('[name="areaSelections"]:checked', form).some(option => option.value === '其他');
+  }
+
+  function updateAreaValue() {
+    const values = selectedValues('areaSelections');
+    getField('area').value = values.filter(area => area !== '其他').concat(getField('areaOther').value.trim()).filter(Boolean).join('、');
   }
 
   function renderEvidence() {
@@ -977,6 +1005,9 @@ export function createWorkspace({ $, $$, escapeHtml, toast, setView, navigation,
     const intake = { ...entry.intake, caseYear: '', followUpDate: '', followUpQuote: '', sku: '' };
     const outcome = { ...entry.outcome };
     for (const name of profileFields) profile[name] = value(name);
+    const areaSelections = selectedValues('areaSelections');
+    profile.areaSelections = areaSelections;
+    profile.area = areaSelections.filter(area => area !== '其他').concat(value('areaOther')).filter(Boolean).join('、');
     for (const name of intakeFields) intake[name] = value(name);
     intake.productSelections = selectedValues('productSelections');
     intake.productBundles = selectedValues('productBundles');
@@ -1166,7 +1197,7 @@ export function createWorkspace({ $, $$, escapeHtml, toast, setView, navigation,
       updateMissingFields();
       setSaveState('有未保存的修改', 'dirty');
     });
-    form.addEventListener('change', () => { updateConditionalFields(); });
+    form.addEventListener('change', () => { updateAreaValue(); updateConditionalFields(); });
     form.addEventListener('submit', saveCase);
     const filterReview = () => {
       review.limit = 6;

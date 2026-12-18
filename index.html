@@ -216,17 +216,20 @@
                     <fieldset id="case-fields">
                       <legend>案例信息</legend>
                       <div class="editor-field-group">
+                        <div class="editor-subsection full-field"><strong>基础信息</strong><span>案例标题、年份和回访时间</span></div>
                         <label>案例标题<input name="title" required maxlength="200" /></label>
                         <label><span>案例年份 <small>可选</small></span><input name="caseYear" type="number" min="1900" max="2100" step="1" /></label>
+                        <div class="editor-subsection full-field"><strong>年龄与肤质</strong><span>准确年龄会自动匹配年龄段，肤质可选择“其他”补充</span></div>
                         <label><span>准确年龄 <small>填写后自动匹配年龄段</small></span><input name="ageExact" type="number" min="0" max="120" step="1" placeholder="例如 32" /></label>
                         <label><span>年龄段 <small>没有准确年龄时手动选择</small></span><select name="ageRange"><option value="">请选择年龄段</option><option value="0-17">未成年人（0–17岁）</option><option value="18-24">18–24岁</option><option value="25-34">25–34岁</option><option value="35-44">35–44岁</option><option value="45-54">45–54岁</option><option value="55+">55岁及以上</option><option value="unknown">未知</option></select></label>
                         <label><span>性别 <small>可选</small></span><select name="gender"><option value="">请选择</option><option>女</option><option>男</option><option>其他</option><option>未知</option></select></label>
                         <label><span>自述肤质 <small>已有选项请选择</small></span><select name="skinType"><option value="">请选择</option><option>干性</option><option>油性</option><option>混合性</option><option>中性</option><option>敏感性</option><option>不确定</option><option>其他</option></select></label>
                         <label data-other-for="skinType" hidden>其他肤质<input name="skinTypeOther" placeholder="请补充肤质描述" /></label>
-                        <label><span>护理部位 <small>已有选项请选择</small></span><select name="area"><option value="">请选择</option><option>面部</option><option>额头</option><option>双颊</option><option>鼻部</option><option>下巴</option><option>眼周</option><option>颈部</option><option>身体</option><option>其他</option></select></label>
+                        <div class="full-field area-picker"><span class="field-label">护理部位 <small>可多选</small></span><div class="choice-cards" id="area-selection-options"><label class="choice-card"><input type="checkbox" name="areaSelections" value="面部"><span>面部</span></label><label class="choice-card"><input type="checkbox" name="areaSelections" value="额头"><span>额头</span></label><label class="choice-card"><input type="checkbox" name="areaSelections" value="双颊"><span>双颊</span></label><label class="choice-card"><input type="checkbox" name="areaSelections" value="鼻部"><span>鼻部</span></label><label class="choice-card"><input type="checkbox" name="areaSelections" value="下巴"><span>下巴</span></label><label class="choice-card"><input type="checkbox" name="areaSelections" value="眼周"><span>眼周</span></label><label class="choice-card"><input type="checkbox" name="areaSelections" value="颈部"><span>颈部</span></label><label class="choice-card"><input type="checkbox" name="areaSelections" value="身体"><span>身体</span></label><label class="choice-card"><input type="checkbox" name="areaSelections" value="其他"><span>其他</span></label></div><input name="area" type="hidden" /></div>
                         <label data-other-for="area" hidden>其他部位<input name="areaOther" placeholder="请补充护理部位" /></label>
                         <label>回访日期<input name="followUpDate" type="date" /></label>
                         <label><span>案例汇报时间 <small>聊天或回访记录时间</small></span><input name="reportDate" type="datetime-local" /></label>
+                        <div class="editor-subsection full-field"><strong>问题与表现</strong><span>记录困扰、部位表现和出现规律</span></div>
                         <div class="full-field source-field"><label>主要困扰<textarea name="concern" rows="2"></textarea></label><div class="field-sources" data-field-sources="concern" hidden></div></div>
                         <div class="full-field source-field"><label>各部位表现<textarea name="areaDetails" rows="2" placeholder="按部位记录原件中的表现"></textarea></label><div class="field-sources" data-field-sources="areaDetails" hidden></div></div>
                         <div class="full-field source-field"><label>客户原话<textarea name="followUpQuote" rows="2" placeholder="记录回访时的原话"></textarea></label><div class="field-sources" data-field-sources="followUpQuote" hidden></div></div>
@@ -236,14 +239,16 @@
                       <section class="editor-form-section">
                         <h2>产品与护理记录</h2>
                         <div class="editor-field-group">
-                          <div class="full-field product-picker"><span class="field-label">单品 SKU <small>点击即可多选</small></span><div class="choice-cards" id="product-selection-options"><label class="choice-card"><input type="checkbox" name="productSelections" value="sku-6665"><span>水光 6665</span></label><label class="choice-card"><input type="checkbox" name="productSelections" value="sku-repair"><span>修护精华</span></label><label class="choice-card"><input type="checkbox" name="productSelections" value="sku-cleanser"><span>温和洁面</span></label><label class="choice-card"><input type="checkbox" name="productSelections" value="sku-sunscreen"><span>防晒乳</span></label></div></div>
-                          <div class="full-field product-picker"><span class="field-label">产品组合 / 套装 <small>点击即可多选</small></span><div class="choice-cards" id="product-bundle-options"><label class="choice-card"><input type="checkbox" name="productBundles" value="bundle-6665"><span>水光 6665 组合（套装）</span></label><label class="choice-card"><input type="checkbox" name="productBundles" value="bundle-repair"><span>修护基础组合</span></label></div></div>
+                          <div class="editor-subsection full-field"><strong>产品列表</strong><span>从统一产品目录选择单品或已登记套装</span></div>
+                          <div class="full-field product-picker"><span class="field-label">产品列表 <small>来自案例资料，点击即可多选</small></span><div class="choice-cards" id="product-selection-options"><p class="field-hint">正在读取产品列表…</p></div></div>
+                          <div class="full-field product-picker"><span class="field-label">产品组合 / 套装 <small>仅显示已登记的组合</small></span><div class="choice-cards" id="product-bundle-options"><p class="field-hint">当前没有已登记的产品组合。</p></div></div>
                           <label><span>核验 SKU <small>兼容历史记录</small></span><input name="sku" placeholder="例如：6665；多个用逗号分隔" /></label>
                           <label>产品规格与版本<input name="productVersion" placeholder="按原件或商品资料填写" /></label>
                           <div class="category-field"><span class="field-label">案例种类 <small>可多选</small></span><details class="case-kinds">
                             <summary id="edit-category-summary">选择案例种类</summary>
                             <div id="edit-category-options"></div>
                           </details></div>
+                          <div class="editor-subsection full-field"><strong>护理过程</strong><span>记录时长、规律、首次使用和累计次数</span></div>
                           <label><span>案例时长（天） <small>按汇报内容记录至少持续天数</small></span><input name="caseDurationDays" type="number" min="0" max="36500" step="1" placeholder="例如 3" /></label>
                           <label><span>原始时长描述 <small>保留原文范围</small></span><input name="duration" placeholder="例如：1–3天" /></label>
                           <label><span>出现规律 <small>已有规律请选择</small></span><select name="symptomPattern"><option value="">请选择</option><option>首次出现</option><option>反复出现</option><option>换季出现</option><option>使用后出现</option><option>持续存在</option><option>其他</option></select></label>

@@ -292,6 +292,9 @@
 }
 .editor-field-group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .editor-field-group .full-field { grid-column: 1 / -1; }
+.editor-subsection { display: flex; align-items: baseline; gap: 9px; margin-top: 8px; padding: 10px 12px; border-left: 3px solid var(--workspace-focus); border-radius: 0 8px 8px 0; background: #f1f7f2; }
+.editor-subsection strong { font-size: .9375rem; }
+.editor-subsection span { color: var(--workspace-muted); font-size: .8125rem; font-weight: 500; }
 .editor-field-group label small { color: var(--workspace-muted); font-size: .8125rem; font-weight: 500; }
 .category-field { display: grid; align-content: start; gap: 6px; font-size: .875rem; font-weight: 600; }
 .field-label { display: flex; align-items: baseline; gap: 6px; font-size: .875rem; font-weight: 650; }
@@ -300,6 +303,7 @@
 .editor-field-group select[multiple] { min-height: 108px; }
 .field-hint { color: var(--workspace-muted); font-size: .8125rem; font-weight: 500; }
 .product-picker { display: grid; gap: 4px; }
+.area-picker { display: grid; gap: 6px; }
 .editor-form-section { margin-top: 24px; border-top: 1px solid var(--workspace-line); padding-top: 16px; }
 .case-kinds { padding: 12px 14px; border: 1px solid #a5b9ac; border-radius: 10px; overflow-wrap: anywhere; background: #fbfdfb; }
 .case-kinds summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: .875rem; list-style: none; }

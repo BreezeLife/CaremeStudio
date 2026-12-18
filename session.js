@@ -58,7 +58,16 @@ export function bindSession(startApp) {
     retry.hidden = true;
     submit.disabled = true;
     try {
-      const response = await request('/api/session', { cache: 'no-store' });
+      let response;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          response = await request('/api/session', { cache: 'no-store' });
+          if (response.ok || ![502, 503, 504].includes(response.status)) break;
+        } catch (error) {
+          if (attempt === 2) throw error;
+        }
+        await new Promise(resolve => setTimeout(resolve, 700 * (attempt + 1)));
+      }
       if (!response.ok) throw new Error();
       const data = await response.json();
       local = data.local;

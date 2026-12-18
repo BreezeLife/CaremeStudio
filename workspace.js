@@ -712,7 +712,13 @@ export function createWorkspace({ $, $$, escapeHtml, toast, setView, navigation,
     const selectedBundles = new Set(Array.isArray(entry.intake?.productBundles) ? entry.intake.productBundles : []);
     const known = new Set(products.map(product => product.id));
     const legacy = [...selectedProducts].filter(id => !known.has(id));
-    const options = products.filter(product => product.kind !== 'bundle').map(product => `<label class="choice-card"><input type="checkbox" name="productSelections" value="${escapeHtml(product.id)}" ${selectedProducts.has(product.id) ? 'checked' : ''}><span>${escapeHtml(product.name)}<small>${product.spec ? escapeHtml(product.spec) + ' · ' : ''}${product.sku ? 'SKU ' + escapeHtml(product.sku) : product.barcode ? '条码 ' + escapeHtml(product.barcode) + ' · SKU待核验' : 'SKU待核验'}</small></span></label>`);
+    const grouped = new Map();
+    for (const product of products.filter(product => product.kind !== 'bundle')) {
+      const family = product.family || '产品';
+      if (!grouped.has(family)) grouped.set(family, []);
+      grouped.get(family).push(product);
+    }
+    const options = [...grouped].map(([family, items]) => `<div class="product-family"><strong>${escapeHtml(family)}</strong><div class="choice-cards">${items.map(product => `<label class="choice-card"><input type="checkbox" name="productSelections" value="${escapeHtml(product.id)}" ${selectedProducts.has(product.id) ? 'checked' : ''}><span>${escapeHtml(product.name)}<small>${product.spec ? escapeHtml(product.spec) + ' · ' : ''}${product.sku ? 'SKU ' + escapeHtml(product.sku) : product.barcode ? '条码 ' + escapeHtml(product.barcode) + ' · SKU待核验' : 'SKU待核验'}</small></span></label>`).join('')}</div></div>`).join('');
     for (const id of legacy) options.push(`<label class="choice-card"><input type="checkbox" name="productSelections" value="${escapeHtml(id)}" checked><span>${escapeHtml(id)} · 历史记录</span></label>`);
     $('#product-selection-options').innerHTML = options.length ? options.join('') : '<p class="field-hint">当前资料中还没有可用的产品名称，请在核验 SKU 中填写并保存。</p>';
     const bundles = products.filter(product => product.kind === 'bundle');

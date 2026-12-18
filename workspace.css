@@ -323,6 +323,8 @@
 .category-card i { display: none; margin-left: auto; color: var(--workspace-focus); font-style: normal; }
 .category-card:has(input:checked) i { display: block; }
 .choice-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.product-family + .product-family { margin-top: 12px; }
+.product-family > strong { display: block; margin: 2px 0 6px; color: var(--workspace-muted); font-size: .8125rem; }
 
 .editor-switch { display: none; }
 .evidence-header, .evidence-actions { display: flex; align-items: center; gap: 6px 12px; flex-wrap: wrap; }

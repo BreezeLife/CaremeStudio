@@ -612,6 +612,7 @@ export function createWorkspace({ $, $$, escapeHtml, toast, setView, navigation,
       $('#editor-content').hidden = false;
     } catch (error) {
       if (request !== edit.request) return;
+      console.error('案例编辑器渲染失败', error);
       if (error.status === 404) {
         $('#editor-title').textContent = '未找到案例';
         message.textContent = '这条案例可能已移除，请返回列表重新选择。';

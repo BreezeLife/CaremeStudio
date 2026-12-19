@@ -612,7 +612,7 @@ export function createWorkspace({ $, $$, escapeHtml, toast, setView, navigation,
       $('#editor-content').hidden = false;
     } catch (error) {
       if (request !== edit.request) return;
-      console.error('案例编辑器渲染失败', error);
+      console.error('案例编辑器渲染失败', error?.stack || error);
       if (error.status === 404) {
         $('#editor-title').textContent = '未找到案例';
         message.textContent = '这条案例可能已移除，请返回列表重新选择。';
@@ -719,7 +719,7 @@ export function createWorkspace({ $, $$, escapeHtml, toast, setView, navigation,
       if (!grouped.has(family)) grouped.set(family, []);
       grouped.get(family).push(product);
     }
-    const options = [...grouped].map(([family, items]) => `<div class="product-family"><strong>${escapeHtml(family)}</strong><div class="choice-cards">${items.map(product => `<label class="choice-card product-choice"><input type="checkbox" name="productSelections" value="${escapeHtml(product.id)}" ${selectedProducts.has(product.id) ? 'checked' : ''}><img src="./product-media/${encodeURIComponent(product.id)}.webp" alt="" loading="lazy"><span>${escapeHtml(product.name)}<small>${product.spec ? escapeHtml(product.spec) + ' · ' : ''}${product.sku ? 'SKU ' + escapeHtml(product.sku) : product.barcode ? '条码 ' + escapeHtml(product.barcode) + ' · SKU待核验' : 'SKU待核验'}</small></span></label>`).join('')}</div></div>`).join('');
+    const options = [...grouped].map(([family, items]) => `<div class="product-family"><strong>${escapeHtml(family)}</strong><div class="choice-cards">${items.map(product => `<label class="choice-card product-choice"><input type="checkbox" name="productSelections" value="${escapeHtml(product.id)}" ${selectedProducts.has(product.id) ? 'checked' : ''}><img src="./product-media/${encodeURIComponent(product.id)}.webp" alt="" loading="lazy"><span>${escapeHtml(product.name)}<small>${product.spec ? escapeHtml(product.spec) + ' · ' : ''}${product.sku ? 'SKU ' + escapeHtml(product.sku) : product.barcode ? '条码 ' + escapeHtml(product.barcode) + ' · SKU待核验' : 'SKU待核验'}</small></span></label>`).join('')}</div></div>`);
     for (const id of legacy) options.push(`<label class="choice-card"><input type="checkbox" name="productSelections" value="${escapeHtml(id)}" checked><span>${escapeHtml(id)} · 历史记录</span></label>`);
     $('#product-selection-options').innerHTML = options.length ? options.join('') : '<p class="field-hint">当前资料中还没有可用的产品名称，请在核验 SKU 中填写并保存。</p>';
     const bundles = products.filter(product => product.kind === 'bundle');

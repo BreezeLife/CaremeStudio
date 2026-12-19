@@ -635,7 +635,7 @@ export function createWorkspace({ $, $$, escapeHtml, toast, setView, navigation,
     getField('title').value = entry.title || '';
     for (const name of profileFields) getField(name).value = entry.profile?.[name] ?? '';
     for (const name of intakeFields) getField(name).value = entry.intake?.[name] || '';
-    for (const name of ['gender', 'skinType', 'area', 'symptomPattern']) {
+    for (const name of ['gender', 'skinType', 'symptomPattern']) {
       const value = entry.profile?.[name] || '';
       const field = getField(name);
       if (value && ![...field.options].some(option => option.value === value)) field.add(new Option(value + '（历史记录）', value));

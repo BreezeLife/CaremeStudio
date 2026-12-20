@@ -325,6 +325,9 @@
 .category-card i { display: none; margin-left: auto; color: var(--workspace-focus); font-style: normal; }
 .category-card:has(input:checked) i { display: block; }
 .choice-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.product-picker #product-selection-options,
+.product-picker #product-bundle-options { display: grid; grid-template-columns: 1fr; gap: 16px; }
+.product-family .choice-cards { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
 .product-family + .product-family { margin-top: 12px; }
 .product-family > strong { display: block; margin: 2px 0 6px; color: var(--workspace-muted); font-size: .8125rem; }
 

@@ -491,7 +491,7 @@ export function createWorkspace({ $, $$, escapeHtml, toast, setView, navigation,
     queue.scope = fromCatalog ? (options.filters || libraryFilters()) : null;
     queue.reviewOrder = reviewCaseIds && new Map(reviewCaseIds.map((id, index) => [id, index]));
     try {
-      const [data] = await Promise.all([getJson('/api/cases'), loadCategories()]);
+      const [data] = await Promise.all([getJson('/api/cases'), loadCategories(), loadProducts()]);
       if (request !== queue.request || !isOrganizing()) return;
       queue.cases = data.cases;
       showCaseCount(data.cases.length);

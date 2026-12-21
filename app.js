@@ -244,7 +244,12 @@ function renderInbox() {
 function bind() {
   const shell = $('.app-shell');
   const sidebarToggle = $('#sidebar-toggle');
-  if (localStorage.getItem('careme-sidebar-collapsed') === '1') shell.classList.add('sidebar-collapsed');
+  const sidebarCollapsed = localStorage.getItem('careme-sidebar-collapsed') === '1';
+  if (sidebarCollapsed) {
+    shell.classList.add('sidebar-collapsed');
+    sidebarToggle.setAttribute('aria-pressed', 'true');
+    sidebarToggle.setAttribute('aria-label', '展开侧栏');
+  }
   sidebarToggle.onclick = () => {
     const collapsed = shell.classList.toggle('sidebar-collapsed');
     localStorage.setItem('careme-sidebar-collapsed', collapsed ? '1' : '0');

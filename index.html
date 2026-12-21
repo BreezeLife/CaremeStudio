@@ -207,9 +207,9 @@
             <div id="editor-content" data-pane="fields" hidden>
               <div class="editor-glance" id="editor-glance" aria-label="案例摘要">
                 <div class="glance-item glance-status"><span>当前状态</span><strong id="glance-status">—</strong></div>
-                <div class="glance-item"><span>护理部位</span><strong id="glance-area">未记录</strong></div>
-                <div class="glance-item"><span>已选产品</span><strong id="glance-products">未选择</strong></div>
-                <div class="glance-item"><span>原始材料</span><strong id="glance-material">—</strong></div>
+                <button type="button" class="glance-item" data-glance-target="area" aria-controls="area-selection-options"><span>护理部位</span><strong id="glance-area">未记录</strong></button>
+                <button type="button" class="glance-item" data-glance-target="products" aria-controls="product-selection-options"><span>已选产品</span><strong id="glance-products">未选择</strong></button>
+                <button type="button" class="glance-item" data-glance-target="evidence" aria-controls="editor-evidence"><span>原始材料</span><strong id="glance-material">—</strong></button>
               </div>
               <div class="editor-switch" role="group" aria-label="选择编辑区域">
                 <button type="button" data-case-pane="fields" aria-pressed="true">编辑字段</button>

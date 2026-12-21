@@ -276,7 +276,11 @@
   padding: 10px 12px;
   border-radius: 10px;
   background: #fff;
+  text-align: start;
 }
+.glance-item[data-glance-target] { border: 1px solid transparent; cursor: pointer; transition: border-color .15s, background .15s, box-shadow .15s; }
+.glance-item[data-glance-target]:hover { border-color: #b5d2c2; background: #f8fcfa; }
+.glance-item[data-glance-target]:focus-visible { outline: 2px solid var(--workspace-focus); outline-offset: 2px; }
 .glance-item span { display: block; color: var(--workspace-muted); font-size: .75rem; font-weight: 650; }
 .glance-item strong { display: block; min-width: 0; margin-top: 3px; overflow: hidden; color: var(--ink); font-size: .9375rem; font-weight: 720; text-overflow: ellipsis; white-space: nowrap; }
 .glance-item strong[data-status="enrichment"] { color: #a15b13; }
@@ -360,6 +364,7 @@
 .category-card, .choice-card { position: relative; display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 9px 11px; border: 1px solid #c5d5ca; border-radius: 9px; background: white; color: var(--ink); font-size: .875rem; font-weight: 600; cursor: pointer; transition: border-color .15s, background .15s, box-shadow .15s; }
 .category-card:hover, .choice-card:hover { border-color: #7ea392; background: #f2f8f3; }
 .category-card:has(input:checked), .choice-card:has(input:checked) { border-color: var(--workspace-focus); background: #e6f4eb; box-shadow: 0 0 0 1px var(--workspace-focus); color: var(--teal-dark); }
+.category-card:has(input:focus-visible), .choice-card:has(input:focus-visible) { outline: 2px solid var(--workspace-focus); outline-offset: 2px; }
 .category-card input, .choice-card input { position: absolute; opacity: 0; pointer-events: none; }
 .choice-card > span { display: grid; gap: 2px; }
 .choice-card > span small { color: var(--workspace-muted); font-size: .75rem; font-weight: 500; }

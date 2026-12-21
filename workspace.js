@@ -559,6 +559,19 @@ export function createWorkspace({ $, $$, escapeHtml, toast, setView, navigation,
     button.textContent = open ? '收起原始材料' : '查看原始材料';
   }
 
+  function focusEditorModule(selector, pane = 'fields', focusSelector = 'input, button, select, textarea') {
+    choosePane(pane);
+    if (pane === 'evidence') showEvidence(true);
+    requestAnimationFrame(() => {
+      const module = $(selector);
+      if (!module) return;
+      const target = module.querySelector(focusSelector) || module;
+      if (!target.matches('input, button, select, textarea, a, summary') && !target.hasAttribute('tabindex')) target.tabIndex = -1;
+      target.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+      target.focus({ preventScroll: true });
+    });
+  }
+
   function setSaveState(message, kind = '') {
     const node = $('#editor-save-status');
     node.textContent = message;
@@ -1218,6 +1231,12 @@ export function createWorkspace({ $, $$, escapeHtml, toast, setView, navigation,
       $('.catalog').scrollIntoView({ block: 'start' });
     };
     $('#toggle-editor-evidence').onclick = () => showEvidence(!$('#editor-content').hasAttribute('data-show-evidence'));
+    $$('[data-glance-target]').forEach(button => button.onclick = () => {
+      const target = button.dataset.glanceTarget;
+      if (target === 'area') focusEditorModule('#area-selection-options', 'fields', 'input:not(:disabled):checked, input:not(:disabled)');
+      if (target === 'products') focusEditorModule('#product-selection-options', 'fields', 'input:not(:disabled):checked, input:not(:disabled)');
+      if (target === 'evidence') focusEditorModule('#editor-evidence', 'evidence', '.evidence-modes button:not([hidden]), .evidence-actions :is(a, button):not([hidden]), #evidence-body');
+    });
     $('#case-prev').onclick = () => navigate(-1);
     $('#case-next').onclick = event => {
       if (!edit.dirty) {

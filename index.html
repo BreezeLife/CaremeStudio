@@ -205,6 +205,12 @@
             </header>
             <p id="editor-load-message" class="editor-load-message" role="status"></p>
             <div id="editor-content" data-pane="fields" hidden>
+              <div class="editor-glance" id="editor-glance" aria-label="案例摘要">
+                <div class="glance-item glance-status"><span>当前状态</span><strong id="glance-status">—</strong></div>
+                <div class="glance-item"><span>护理部位</span><strong id="glance-area">未记录</strong></div>
+                <div class="glance-item"><span>已选产品</span><strong id="glance-products">未选择</strong></div>
+                <div class="glance-item"><span>原始材料</span><strong id="glance-material">—</strong></div>
+              </div>
               <div class="editor-switch" role="group" aria-label="选择编辑区域">
                 <button type="button" data-case-pane="fields" aria-pressed="true">编辑字段</button>
                 <button type="button" data-case-pane="evidence" aria-pressed="false">查看原始材料</button>
@@ -216,10 +222,10 @@
                     <fieldset id="case-fields">
                       <legend>案例信息</legend>
                       <div class="editor-field-group">
-                        <div class="editor-subsection full-field"><strong>基础信息</strong><span>案例标题、年份和回访时间</span></div>
+                        <div class="editor-subsection editor-subsection--identity full-field"><strong>基础信息</strong><span>案例标题、年份和回访时间</span></div>
                         <label>案例标题<input name="title" required maxlength="200" /></label>
                         <label><span>案例年份 <small>可选</small></span><input name="caseYear" type="number" min="1900" max="2100" step="1" /></label>
-                        <div class="editor-subsection full-field"><strong>年龄与肤质</strong><span>准确年龄会自动匹配年龄段，肤质可选择“其他”补充</span></div>
+                        <div class="editor-subsection editor-subsection--profile full-field"><strong>年龄与肤质</strong><span>准确年龄会自动匹配年龄段，肤质可选择“其他”补充</span></div>
                         <label><span>准确年龄 <small>填写后自动匹配年龄段</small></span><input name="ageExact" type="number" min="0" max="120" step="1" placeholder="例如 32" /></label>
                         <label><span>年龄段 <small>没有准确年龄时手动选择</small></span><select name="ageRange"><option value="">请选择年龄段</option><option value="0-17">未成年人（0–17岁）</option><option value="18-24">18–24岁</option><option value="25-34">25–34岁</option><option value="35-44">35–44岁</option><option value="45-54">45–54岁</option><option value="55+">55岁及以上</option><option value="unknown">未知</option></select></label>
                         <label><span>性别 <small>可选</small></span><select name="gender"><option value="">请选择</option><option>女</option><option>男</option><option>其他</option><option>未知</option></select></label>
@@ -229,7 +235,7 @@
                         <label data-other-for="area" hidden>其他部位<input name="areaOther" placeholder="请补充护理部位" /></label>
                         <label>回访日期<input name="followUpDate" type="date" /></label>
                         <label><span>案例汇报时间 <small>聊天或回访记录时间</small></span><input name="reportDate" type="datetime-local" /></label>
-                        <div class="editor-subsection full-field"><strong>问题与表现</strong><span>记录困扰、部位表现和出现规律</span></div>
+                        <div class="editor-subsection editor-subsection--problem full-field"><strong>问题与表现</strong><span>记录困扰、部位表现和出现规律</span></div>
                         <div class="full-field source-field"><label>主要困扰<textarea name="concern" rows="2"></textarea></label><div class="field-sources" data-field-sources="concern" hidden></div></div>
                         <div class="full-field source-field"><label>各部位表现<textarea name="areaDetails" rows="2" placeholder="按部位记录原件中的表现"></textarea></label><div class="field-sources" data-field-sources="areaDetails" hidden></div></div>
                         <div class="full-field source-field"><label>客户原话<textarea name="followUpQuote" rows="2" placeholder="记录回访时的原话"></textarea></label><div class="field-sources" data-field-sources="followUpQuote" hidden></div></div>
@@ -239,7 +245,7 @@
                       <section class="editor-form-section">
                         <h2>产品与护理记录</h2>
                         <div class="editor-field-group">
-                          <div class="editor-subsection full-field"><strong>产品库列表</strong><span>按分类选择产品名称，可多选</span></div>
+                          <div class="editor-subsection editor-subsection--product full-field"><strong>产品库列表</strong><span>按分类选择产品名称，可多选</span></div>
                           <div class="full-field product-picker"><span class="field-label">产品列表 <small>来自产品库，按分类选择产品名称</small></span><div class="choice-cards" id="product-selection-options"><p class="field-hint">正在读取产品库…</p></div></div>
                           <div class="full-field product-picker"><span class="field-label">产品组合 / 套装 <small>仅显示已登记的组合</small></span><div class="choice-cards" id="product-bundle-options"><p class="field-hint">当前没有已登记的产品组合。</p></div></div>
                           <label>产品规格与版本<input name="productVersion" placeholder="按原件或商品资料填写" /></label>
@@ -247,7 +253,7 @@
                             <summary id="edit-category-summary">选择案例种类</summary>
                             <div id="edit-category-options"></div>
                           </details></div>
-                          <div class="editor-subsection full-field"><strong>护理过程</strong><span>记录时长、规律、首次使用和累计次数</span></div>
+                          <div class="editor-subsection editor-subsection--process full-field"><strong>护理过程</strong><span>记录时长、规律、首次使用和累计次数</span></div>
                           <label><span>案例时长（天） <small>按汇报内容记录至少持续天数</small></span><input name="caseDurationDays" type="number" min="0" max="36500" step="1" placeholder="例如 3" /></label>
                           <label><span>原始时长描述 <small>保留原文范围</small></span><input name="duration" placeholder="例如：1–3天" /></label>
                           <label><span>出现规律 <small>已有规律请选择</small></span><select name="symptomPattern"><option value="">请选择</option><option>首次出现</option><option>反复出现</option><option>换季出现</option><option>使用后出现</option><option>持续存在</option><option>其他</option></select></label>

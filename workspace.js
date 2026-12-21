@@ -682,6 +682,7 @@ export function createWorkspace({ $, $$, escapeHtml, toast, setView, navigation,
     updateMissingFields();
     updateAreaValue();
     updateConditionalFields();
+    updateEditorGlance(entry);
     renderEvidence();
     loadEditLog(entry.id);
     setSaveState(edit.readOnly ? '只读 · 修改需要审核人权限' : '');
@@ -699,6 +700,23 @@ export function createWorkspace({ $, $$, escapeHtml, toast, setView, navigation,
     const source = $('#editor-source');
     source.textContent = entry.source?.originalFileName || '';
     source.hidden = !source.textContent;
+  }
+
+  function updateEditorGlance(entry = edit.entry) {
+    if (!entry) return;
+    const state = status(entry);
+    const area = getField('area')?.value.trim() || entry.profile?.area || '未记录';
+    const selectedIds = $$('[name="productSelections"]:checked', form).map(input => input.value);
+    const productIds = selectedIds.length ? selectedIds : (Array.isArray(entry.intake?.productSelections) ? entry.intake.productSelections : []);
+    const productNames = productIds.map(id => products.find(product => product.id === id)?.name || id).filter(Boolean);
+    const materials = [];
+    if (entry.sourceImages?.length) materials.push(`${entry.sourceImages.length} 张图片`);
+    if (entry.ocr?.text || entry.startingSituation || entry.submissionIds?.length) materials.push('有文字记录');
+    $('#glance-status').textContent = statusLabels[state] || state;
+    $('#glance-status').dataset.status = state;
+    $('#glance-area').textContent = area;
+    $('#glance-products').textContent = productNames.length ? productNames.join('、') : '未选择';
+    $('#glance-material').textContent = materials.length ? materials.join(' · ') : '暂无材料';
   }
 
   function updateCategorySummary() {
@@ -1202,9 +1220,10 @@ export function createWorkspace({ $, $$, escapeHtml, toast, setView, navigation,
       fieldSources.render();
       updateCategorySummary();
       updateMissingFields();
+      updateEditorGlance();
       setSaveState('有未保存的修改', 'dirty');
     });
-    form.addEventListener('change', () => { updateAreaValue(); updateConditionalFields(); });
+    form.addEventListener('change', () => { updateAreaValue(); updateConditionalFields(); updateEditorGlance(); });
     form.addEventListener('submit', saveCase);
     const filterReview = () => {
       review.limit = 6;

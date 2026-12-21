@@ -363,7 +363,11 @@
 .category-card-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
 .category-card, .choice-card { position: relative; display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 9px 11px; border: 1px solid #c5d5ca; border-radius: 9px; background: white; color: var(--ink); font-size: .875rem; font-weight: 600; cursor: pointer; transition: border-color .15s, background .15s, box-shadow .15s; }
 .category-card:hover, .choice-card:hover { border-color: #7ea392; background: #f2f8f3; }
-.category-card:has(input:checked), .choice-card:has(input:checked) { border-color: var(--workspace-focus); background: #e6f4eb; box-shadow: 0 0 0 1px var(--workspace-focus); color: var(--teal-dark); }
+.category-card:has(input:checked), .choice-card:has(input:checked) { border: 2px solid var(--workspace-focus); background: #dff3e9; box-shadow: 0 0 0 2px rgba(17, 102, 78, .16); color: var(--teal-dark); }
+.choice-card:has(input:checked)::after { content: '✓'; position: absolute; top: 8px; right: 9px; display: grid; place-items: center; width: 23px; height: 23px; border-radius: 50%; background: var(--workspace-focus); color: #fff; font-size: .8125rem; font-weight: 800; line-height: 1; }
+.product-choice:has(input:checked) { padding-right: 72px; }
+.product-choice:has(input:checked)::after { content: '已选'; width: auto; height: auto; padding: 4px 8px; border-radius: 999px; font-size: .75rem; }
+.product-choice:has(input:checked) img { outline: 2px solid #8fc8ad; outline-offset: 2px; }
 .category-card:has(input:focus-visible), .choice-card:has(input:focus-visible) { outline: 2px solid var(--workspace-focus); outline-offset: 2px; }
 .category-card input, .choice-card input { position: absolute; opacity: 0; pointer-events: none; }
 .choice-card > span { display: grid; gap: 2px; }

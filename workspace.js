@@ -27,6 +27,14 @@ const intakeFields = ['caseYear', 'followUpDate', 'reportDate', 'followUpQuote',
 const ageRanges = [['', '请选择年龄段'], ['0-17', '未成年人（0–17岁）'], ['18-24', '18–24岁'], ['25-34', '25–34岁'], ['35-44', '35–44岁'], ['45-54', '45–54岁'], ['55+', '55岁及以上'], ['unknown', '未知']];
 const ageRangeFor = age => age >= 0 && age <= 17 ? '0-17' : age <= 24 ? '18-24' : age <= 34 ? '25-34' : age <= 44 ? '35-44' : age <= 54 ? '45-54' : '55+';
 const durationMinimum = value => { const matches = String(value || '').match(/\d+(?:\.\d+)?/g); return matches?.length ? Math.max(...matches.map(Number)) : ''; };
+const studioBundles = [{
+  id: 'bundle-665-water-light',
+  name: '665 水光',
+  aliases: ['665水光', '665无针水光', '665倍水光'],
+  productIds: ['hrd-spray-dressing', 'hrd-gel-dressing', 'hrd-sheet-dressing'],
+  image: './product-media/665-water-light-guide.jpg',
+  hint: '可按说明图核对洁面、调配敷料、修护贴、喷剂和凝胶的使用顺序。'
+}];
 const sourceFieldControls = {
   '年龄或年龄段': 'ageRange', '准确年龄': 'ageExact', '性别': 'gender', '肤质': 'skinType', '主要困扰': 'concern',
   '具体部位': 'area', '各部位表现': 'areaDetails', '症状持续时间': 'duration', '出现规律': 'symptomPattern',
@@ -662,7 +670,10 @@ export function createWorkspace({ $, $$, escapeHtml, toast, setView, navigation,
     if (!getField('caseDurationDays').value && entry.profile?.duration) getField('caseDurationDays').value = durationMinimum(entry.profile.duration);
     renderProductChoices(entry);
     for (const name of ['productSelections', 'productBundles']) {
-      const selected = Array.isArray(entry.intake?.[name]) ? entry.intake[name] : [];
+      const stored = Array.isArray(entry.intake?.[name]) ? entry.intake[name] : [];
+      const selected = name === 'productBundles' && !stored.length && studioBundles.length === 1
+        ? [studioBundles[0].id]
+        : stored;
       $$(`[name="${name}"]`, form).forEach(option => { option.checked = selected.includes(option.value); });
     }
     const areaSelectionValues = Array.isArray(entry.profile?.areaSelections) && entry.profile.areaSelections.length
@@ -743,13 +754,16 @@ export function createWorkspace({ $, $$, escapeHtml, toast, setView, navigation,
     const selectedIds = $$('[name="productSelections"]:checked', form).map(input => input.value);
     const productIds = selectedIds.length ? selectedIds : (Array.isArray(entry.intake?.productSelections) ? entry.intake.productSelections : []);
     const productNames = productIds.map(id => products.find(product => product.id === id)?.name || id).filter(Boolean);
+    const selectedBundleIds = $$('[name="productBundles"]:checked', form).map(input => input.value);
+    const bundleNames = selectedBundleIds.map(id => studioBundles.find(bundle => bundle.id === id || bundle.aliases?.includes(id))?.name || products.find(product => product.id === id)?.name || id).filter(Boolean);
     const materials = [];
     if (entry.sourceImages?.length) materials.push(`${entry.sourceImages.length} 张图片`);
     if (entry.ocr?.text || entry.startingSituation || entry.submissionIds?.length) materials.push('有文字记录');
     $('#glance-status').textContent = statusLabels[state] || state;
     $('#glance-status').dataset.status = state;
     $('#glance-area').textContent = area;
-    $('#glance-products').textContent = productNames.length ? productNames.join('、') : '未选择';
+    const selectedNames = [...productNames, ...bundleNames];
+    $('#glance-products').textContent = selectedNames.length ? selectedNames.join('、') : '未选择';
     $('#glance-material').textContent = materials.length ? materials.join(' · ') : '暂无材料';
   }
 
@@ -762,7 +776,8 @@ export function createWorkspace({ $, $$, escapeHtml, toast, setView, navigation,
 
   function renderProductChoices(entry) {
     const selectedProducts = new Set(Array.isArray(entry.intake?.productSelections) ? entry.intake.productSelections : []);
-    const selectedBundles = new Set(Array.isArray(entry.intake?.productBundles) ? entry.intake.productBundles : []);
+    const storedBundles = Array.isArray(entry.intake?.productBundles) ? entry.intake.productBundles : [];
+    const selectedBundles = new Set(storedBundles.length || studioBundles.length !== 1 ? storedBundles : [studioBundles[0].id]);
     const known = new Set(products.map(product => product.id));
     const legacy = [...selectedProducts].filter(id => !known.has(id));
     const grouped = new Map();
@@ -774,8 +789,19 @@ export function createWorkspace({ $, $$, escapeHtml, toast, setView, navigation,
     const options = [...grouped].map(([family, items]) => `<div class="product-family"><strong>${escapeHtml(family)}</strong><div class="choice-cards">${items.map(product => `<label class="choice-card product-choice"><input type="checkbox" name="productSelections" value="${escapeHtml(product.id)}" ${selectedProducts.has(product.id) ? 'checked' : ''}><img src="./product-media/${encodeURIComponent(product.id)}.webp" alt="" loading="lazy"><span>${escapeHtml(product.name)}<small>${product.spec ? escapeHtml(product.spec) : '规格未说明'}</small></span></label>`).join('')}</div></div>`);
     for (const id of legacy) options.push(`<label class="choice-card"><input type="checkbox" name="productSelections" value="${escapeHtml(id)}" checked><span>${escapeHtml(id)} · 历史记录</span></label>`);
     $('#product-selection-options').innerHTML = options.length ? options.join('') : '<p class="field-hint">当前资料中还没有可用的产品名称，请在核验 SKU 中填写并保存。</p>';
-    const bundles = products.filter(product => product.kind === 'bundle');
-    $('#product-bundle-options').innerHTML = bundles.length ? bundles.map(product => `<label class="choice-card"><input type="checkbox" name="productBundles" value="${escapeHtml(product.id)}" ${selectedBundles.has(product.id) ? 'checked' : ''}><span>${escapeHtml(product.name)}</span></label>`).join('') : '<p class="field-hint">当前没有已登记的产品组合。确认组合后可在产品目录中新增。</p>';
+    const catalogBundleIds = new Set(studioBundles.map(bundle => bundle.id));
+    const bundles = [...studioBundles, ...products.filter(product => product.kind === 'bundle' && !catalogBundleIds.has(product.id))];
+    const knownBundleIds = new Set(bundles.flatMap(bundle => [bundle.id, ...(bundle.aliases || [])]));
+    const bundleOptions = bundles.map(bundle => {
+      const memberNames = (bundle.productIds || []).map(id => products.find(product => product.id === id)?.name || id).filter(Boolean);
+      const description = bundle.description || (memberNames.length ? `包含：${memberNames.join('、')}` : '已登记的产品组合');
+      const checked = selectedBundles.has(bundle.id) || (bundle.aliases || []).some(alias => selectedBundles.has(alias));
+      const guide = bundle.image ? `<details class="bundle-guide"><summary>查看组合说明图</summary><figure><img src="${escapeHtml(bundle.image)}" alt="${escapeHtml(bundle.name)}使用方法说明图" loading="lazy"><figcaption>${escapeHtml(bundle.hint || '组合使用说明')}</figcaption></figure></details>` : '';
+      return `<div class="bundle-option"><label class="choice-card bundle-choice"><input type="checkbox" name="productBundles" value="${escapeHtml(bundle.id)}" ${checked ? 'checked' : ''}><span><strong>${escapeHtml(bundle.name)}</strong><small>${escapeHtml(description)}</small></span></label>${guide}</div>`;
+    }).join('');
+    const legacyBundles = [...selectedBundles].filter(id => !knownBundleIds.has(id));
+    const legacyOptions = legacyBundles.map(id => `<label class="choice-card bundle-choice"><input type="checkbox" name="productBundles" value="${escapeHtml(id)}" checked><span><strong>${escapeHtml(id)}</strong><small>历史记录</small></span></label>`).join('');
+    $('#product-bundle-options').innerHTML = bundleOptions || legacyOptions ? bundleOptions + legacyOptions : '<p class="field-hint">当前没有已登记的产品组合。确认组合后可在产品目录中新增。</p>';
   }
 
   function selectedValues(name) {

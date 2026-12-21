@@ -652,7 +652,28 @@ export function createWorkspace({ $, $$, escapeHtml, toast, setView, navigation,
       const selected = Array.isArray(entry.intake?.[name]) ? entry.intake[name] : [];
       $$(`[name="${name}"]`, form).forEach(option => { option.checked = selected.includes(option.value); });
     }
-    const areaValues = Array.isArray(entry.profile?.areaSelections) ? entry.profile.areaSelections : String(entry.profile?.area || '').split(/[、,，]/).map(value => value.trim()).filter(Boolean);
+    const areaSelectionValues = Array.isArray(entry.profile?.areaSelections) && entry.profile.areaSelections.length
+      ? entry.profile.areaSelections
+      : String(entry.profile?.area || '').split(/[、,，]/);
+    const areaValues = [...new Set(areaSelectionValues.map(value => String(value).trim()).filter(Boolean))];
+    const areaOptions = $('#area-selection-options');
+    $$('.historical-area-choice', areaOptions).forEach(option => option.remove());
+    const knownAreaValues = new Set($$('[name="areaSelections"]', areaOptions).map(option => option.value));
+    for (const value of areaValues) {
+      if (knownAreaValues.has(value)) continue;
+      const label = document.createElement('label');
+      label.className = 'choice-card historical-area-choice';
+      const input = document.createElement('input');
+      input.type = 'checkbox';
+      input.name = 'areaSelections';
+      input.value = value;
+      input.checked = true;
+      const span = document.createElement('span');
+      span.textContent = `${value}（历史记录）`;
+      label.append(input, span);
+      areaOptions.append(label);
+      knownAreaValues.add(value);
+    }
     $$('[name="areaSelections"]', form).forEach(option => { option.checked = areaValues.includes(option.value); });
     getField('outcomeSummary').value = entry.outcome?.summary || '';
     getField('adverseEvents').value = entry.outcome?.adverseEvents || '';

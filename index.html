@@ -239,10 +239,9 @@
                       <section class="editor-form-section">
                         <h2>产品与护理记录</h2>
                         <div class="editor-field-group">
-                          <div class="editor-subsection full-field"><strong>产品列表</strong><span>从统一产品目录选择单品或已登记套装</span></div>
-                          <div class="full-field product-picker"><span class="field-label">产品列表 <small>来自案例资料，点击即可多选</small></span><div class="choice-cards" id="product-selection-options"><p class="field-hint">正在读取产品列表…</p></div></div>
+                          <div class="editor-subsection full-field"><strong>产品库列表</strong><span>按分类选择产品名称，可多选</span></div>
+                          <div class="full-field product-picker"><span class="field-label">产品列表 <small>来自产品库，按分类选择产品名称</small></span><div class="choice-cards" id="product-selection-options"><p class="field-hint">正在读取产品库…</p></div></div>
                           <div class="full-field product-picker"><span class="field-label">产品组合 / 套装 <small>仅显示已登记的组合</small></span><div class="choice-cards" id="product-bundle-options"><p class="field-hint">当前没有已登记的产品组合。</p></div></div>
-                          <label><span>商城 SKU <small>产品库当前未提供 SKU 时留空</small></span><input name="sku" placeholder="产品库 SKU 或原件中的商城编码" /></label>
                           <label>产品规格与版本<input name="productVersion" placeholder="按原件或商品资料填写" /></label>
                           <div class="category-field"><span class="field-label">案例种类 <small>可多选</small></span><details class="case-kinds">
                             <summary id="edit-category-summary">选择案例种类</summary>
@@ -316,7 +315,7 @@
         </header>
         <div class="workboard-stages" id="workboard-stages" role="group" aria-label="处理阶段">
           <button type="button" data-review-stage="enrichment" aria-controls="review-list" aria-pressed="true" disabled>
-            <span>待补录</span><strong data-review-count>—</strong><small>核对回访日期与产品 SKU</small>
+            <span>待补录</span><strong data-review-count>—</strong><small>核对回访日期与产品信息</small>
           </button>
           <button type="button" data-review-stage="pending" aria-controls="review-list" aria-pressed="false" disabled>
             <span>待审核</span><strong data-review-count>—</strong><small>核对审核、授权与匿名状态</small>

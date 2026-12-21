@@ -23,14 +23,14 @@ const statusLabels = {
 const reviewLabels = { enrichment: '待补录', pending: '待审核', exportable: '可导出', restricted: '导出受限', revoked: '已撤回' };
 
 const profileFields = ['area', 'areaOther', 'concern', 'duration', 'caseDurationDays', 'goal', 'productExperience', 'ageExact', 'ageRange', 'gender', 'skinType', 'skinTypeOther', 'areaDetails', 'symptomPattern', 'symptomPatternOther', 'scenario', 'beforeCondition'];
-const intakeFields = ['caseYear', 'sku', 'followUpDate', 'reportDate', 'followUpQuote', 'productVersion', 'firstUseDate', 'actualDuration', 'usageCount', 'usageMethod', 'authorizationNote'];
+const intakeFields = ['caseYear', 'followUpDate', 'reportDate', 'followUpQuote', 'productVersion', 'firstUseDate', 'actualDuration', 'usageCount', 'usageMethod', 'authorizationNote'];
 const ageRanges = [['', '请选择年龄段'], ['0-17', '未成年人（0–17岁）'], ['18-24', '18–24岁'], ['25-34', '25–34岁'], ['35-44', '35–44岁'], ['45-54', '45–54岁'], ['55+', '55岁及以上'], ['unknown', '未知']];
 const ageRangeFor = age => age >= 0 && age <= 17 ? '0-17' : age <= 24 ? '18-24' : age <= 34 ? '25-34' : age <= 44 ? '35-44' : age <= 54 ? '45-54' : '55+';
 const durationMinimum = value => { const matches = String(value || '').match(/\d+(?:\.\d+)?/g); return matches?.length ? Math.max(...matches.map(Number)) : ''; };
 const sourceFieldControls = {
   '年龄或年龄段': 'ageRange', '准确年龄': 'ageExact', '性别': 'gender', '肤质': 'skinType', '主要困扰': 'concern',
   '具体部位': 'area', '各部位表现': 'areaDetails', '症状持续时间': 'duration', '出现规律': 'symptomPattern',
-  '场景或人群': 'scenario', '客户目标': 'goal', '使用前情况': 'beforeCondition', '产品 SKU': 'sku',
+  '场景或人群': 'scenario', '客户目标': 'goal', '使用前情况': 'beforeCondition',
   '产品规格与版本': 'productVersion', '首次使用时间': 'firstUseDate', '实际使用时长': 'actualDuration',
   '累计使用次数': 'usageCount', '用法和用量': 'usageMethod', '回访日期': 'followUpDate', '客户原话': 'followUpQuote',
   '反馈变化': 'outcomeSummary', '不适与停用情况': 'adverseEvents', '截图发言与原话': 'followUpQuote',
@@ -123,9 +123,8 @@ export function createWorkspace({ $, $$, escapeHtml, toast, setView, navigation,
     return categories.get(primary) || primary || '待分类';
   }
 
-  function missingFields({ followUpDate, sku } = {}) {
-    return [!String(followUpDate || '').trim() && '回访日期',
-      !String(sku || '').trim() && '产品 SKU'].filter(Boolean);
+  function missingFields({ followUpDate } = {}) {
+    return [!String(followUpDate || '').trim() && '回访日期'].filter(Boolean);
   }
 
   function sourceMissingFields(entry) {
@@ -967,7 +966,7 @@ export function createWorkspace({ $, $$, escapeHtml, toast, setView, navigation,
   }
 
   function updateMissingFields() {
-    const missing = missingFields({ followUpDate: getField('followUpDate').value, sku: getField('sku').value });
+    const missing = missingFields({ followUpDate: getField('followUpDate').value });
     const sourceMissing = sourceMissingFields(edit.entry);
     const message = $('#editor-missing');
     message.hidden = edit.readOnly || (!missing.length && !sourceMissing.length);
@@ -979,7 +978,7 @@ export function createWorkspace({ $, $$, escapeHtml, toast, setView, navigation,
       button.type = 'button';
       button.className = 'text-button';
       button.textContent = label;
-      button.onclick = () => getField(label === '产品 SKU' ? 'sku' : 'followUpDate').focus();
+      button.onclick = () => getField('followUpDate').focus();
       message.append(button);
     }
     if (sourceMissing.length) {
@@ -1009,7 +1008,7 @@ export function createWorkspace({ $, $$, escapeHtml, toast, setView, navigation,
     const next = event.submitter?.id === 'case-next' ? adjacentCase(1) : null;
     const value = name => getField(name).value.trim();
     const profile = { ...entry.profile };
-    const intake = { ...entry.intake, caseYear: '', followUpDate: '', followUpQuote: '', sku: '' };
+    const intake = { ...entry.intake, caseYear: '', followUpDate: '', followUpQuote: '' };
     const outcome = { ...entry.outcome };
     for (const name of profileFields) profile[name] = value(name);
     const areaSelections = selectedValues('areaSelections');

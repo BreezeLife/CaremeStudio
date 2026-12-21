@@ -128,7 +128,8 @@ export function createWorkspace({ $, $$, escapeHtml, toast, setView, navigation,
   }
 
   function sourceMissingFields(entry) {
-    const missing = Array.isArray(entry?.integration?.missingFields) ? entry.integration.missingFields : [];
+    const missing = (Array.isArray(entry?.integration?.missingFields) ? entry.integration.missingFields : [])
+      .filter(field => field !== '产品 SKU');
     const completed = new Set(entry?.intake?.sourceCompletedFields || []);
     return missing.filter(label => !completed.has(label));
   }
@@ -718,7 +719,7 @@ export function createWorkspace({ $, $$, escapeHtml, toast, setView, navigation,
       if (!grouped.has(family)) grouped.set(family, []);
       grouped.get(family).push(product);
     }
-    const options = [...grouped].map(([family, items]) => `<div class="product-family"><strong>${escapeHtml(family)}</strong><div class="choice-cards">${items.map(product => `<label class="choice-card product-choice"><input type="checkbox" name="productSelections" value="${escapeHtml(product.id)}" ${selectedProducts.has(product.id) ? 'checked' : ''}><img src="./product-media/${encodeURIComponent(product.id)}.webp" alt="" loading="lazy"><span>${escapeHtml(product.name)}<small>${product.spec ? escapeHtml(product.spec) + ' · ' : ''}${product.sku ? 'SKU ' + escapeHtml(product.sku) : product.barcode ? '条码 ' + escapeHtml(product.barcode) + ' · SKU待核验' : 'SKU待核验'}</small></span></label>`).join('')}</div></div>`);
+    const options = [...grouped].map(([family, items]) => `<div class="product-family"><strong>${escapeHtml(family)}</strong><div class="choice-cards">${items.map(product => `<label class="choice-card product-choice"><input type="checkbox" name="productSelections" value="${escapeHtml(product.id)}" ${selectedProducts.has(product.id) ? 'checked' : ''}><img src="./product-media/${encodeURIComponent(product.id)}.webp" alt="" loading="lazy"><span>${escapeHtml(product.name)}<small>${product.spec ? escapeHtml(product.spec) : '规格未说明'}</small></span></label>`).join('')}</div></div>`);
     for (const id of legacy) options.push(`<label class="choice-card"><input type="checkbox" name="productSelections" value="${escapeHtml(id)}" checked><span>${escapeHtml(id)} · 历史记录</span></label>`);
     $('#product-selection-options').innerHTML = options.length ? options.join('') : '<p class="field-hint">当前资料中还没有可用的产品名称，请在核验 SKU 中填写并保存。</p>';
     const bundles = products.filter(product => product.kind === 'bundle');

@@ -671,11 +671,12 @@ export function createWorkspace({ $, $$, escapeHtml, toast, setView, navigation,
     renderProductChoices(entry);
     for (const name of ['productSelections', 'productBundles']) {
       const stored = Array.isArray(entry.intake?.[name]) ? entry.intake[name] : [];
-      const selected = name === 'productBundles' && !stored.length && studioBundles.length === 1
-        ? [studioBundles[0].id]
+      const selected = name === 'productBundles'
+        ? stored.map(value => studioBundles.find(bundle => bundle.id === value || bundle.aliases?.includes(value))?.id || value)
         : stored;
       $$(`[name="${name}"]`, form).forEach(option => { option.checked = selected.includes(option.value); });
     }
+    syncBundleProducts();
     const areaSelectionValues = Array.isArray(entry.profile?.areaSelections) && entry.profile.areaSelections.length
       ? entry.profile.areaSelections
       : String(entry.profile?.area || '').split(/[、,，]/);
@@ -777,7 +778,7 @@ export function createWorkspace({ $, $$, escapeHtml, toast, setView, navigation,
   function renderProductChoices(entry) {
     const selectedProducts = new Set(Array.isArray(entry.intake?.productSelections) ? entry.intake.productSelections : []);
     const storedBundles = Array.isArray(entry.intake?.productBundles) ? entry.intake.productBundles : [];
-    const selectedBundles = new Set(storedBundles.length || studioBundles.length !== 1 ? storedBundles : [studioBundles[0].id]);
+    const selectedBundles = new Set(storedBundles);
     const known = new Set(products.map(product => product.id));
     const legacy = [...selectedProducts].filter(id => !known.has(id));
     const grouped = new Map();
@@ -802,6 +803,17 @@ export function createWorkspace({ $, $$, escapeHtml, toast, setView, navigation,
     const legacyBundles = [...selectedBundles].filter(id => !knownBundleIds.has(id));
     const legacyOptions = legacyBundles.map(id => `<label class="choice-card bundle-choice"><input type="checkbox" name="productBundles" value="${escapeHtml(id)}" checked><span><strong>${escapeHtml(id)}</strong><small>历史记录</small></span></label>`).join('');
     $('#product-bundle-options').innerHTML = bundleOptions || legacyOptions ? bundleOptions + legacyOptions : '<p class="field-hint">当前没有已登记的产品组合。确认组合后可在产品目录中新增。</p>';
+  }
+
+  function syncBundleProducts() {
+    const selectedBundleIds = new Set($$('[name="productBundles"]:checked', form).map(input => input.value));
+    const selectedProductIds = new Set(studioBundles
+      .filter(bundle => selectedBundleIds.has(bundle.id) || (bundle.aliases || []).some(alias => selectedBundleIds.has(alias)))
+      .flatMap(bundle => bundle.productIds || []));
+    if (!selectedProductIds.size) return;
+    $$('[name="productSelections"]', form).forEach(input => {
+      if (selectedProductIds.has(input.value)) input.checked = true;
+    });
   }
 
   function selectedValues(name) {
@@ -1289,7 +1301,7 @@ export function createWorkspace({ $, $$, escapeHtml, toast, setView, navigation,
       updateEditorGlance();
       setSaveState('有未保存的修改', 'dirty');
     });
-    form.addEventListener('change', () => { updateAreaValue(); updateConditionalFields(); updateEditorGlance(); });
+    form.addEventListener('change', () => { syncBundleProducts(); updateAreaValue(); updateConditionalFields(); updateEditorGlance(); });
     form.addEventListener('submit', saveCase);
     const filterReview = () => {
       review.limit = 6;

@@ -392,7 +392,7 @@
     if (location.protocol === 'file:') {
       document.body.replaceChildren(document.getElementById('local-library-help').content.cloneNode(true));
     } else {
-      import('./runtime-config.js?v=20261218').then(() => import('./app.js'));
+      import('./runtime-config.js?v=20261222-token').then(() => import('./app.js?v=20261222-token'));
     }
   </script>
 </body>

@@ -662,7 +662,8 @@ export function createWorkspace({ $, $$, escapeHtml, toast, setView, navigation,
       const field = getField(name);
       if (value && ![...field.options].some(option => option.value === value)) field.add(new Option(value + '（历史记录）', value));
     }
-    const ageExact = entry.profile?.ageExact ?? entry.profile?.age ?? '';
+    const historicalAge = entry.profile?.age;
+    const ageExact = entry.profile?.ageExact ?? (/^\d+$/.test(String(historicalAge || '').trim()) ? historicalAge : '');
     getField('ageExact').value = ageExact;
     const ageRange = getField('ageRange').value;
     if (ageRange && ![...getField('ageRange').options].some(option => option.value === ageRange)) getField('ageRange').add(new Option(ageRange + '（历史记录）', ageRange));

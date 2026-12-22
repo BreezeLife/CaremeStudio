@@ -1,4 +1,18 @@
 const configuredApiBase = typeof window.CAREME_API_BASE === 'string' ? window.CAREME_API_BASE.trim().replace(/\/$/, '') : '';
+const sessionTokenKey = 'careme_session_token';
+
+function readSessionToken() {
+  try { return sessionStorage.getItem(sessionTokenKey) || ''; } catch { return ''; }
+}
+
+function writeSessionToken(value) {
+  try {
+    if (value) sessionStorage.setItem(sessionTokenKey, value);
+    else sessionStorage.removeItem(sessionTokenKey);
+  } catch {}
+}
+
+let sessionToken = readSessionToken();
 
 function apiUrl(url) {
   if (/^https?:\/\//i.test(url)) return url;
@@ -6,12 +20,18 @@ function apiUrl(url) {
 }
 
 async function request(url, options = {}) {
-  return fetch(apiUrl(url), { credentials: 'include', ...options });
+  const headers = new Headers(options.headers || {});
+  if (sessionToken && !headers.has('Authorization')) headers.set('Authorization', `Bearer ${sessionToken}`);
+  return fetch(apiUrl(url), { ...options, headers, credentials: 'include' });
 }
 
 export async function apiFetch(url, options) {
   const response = await request(url, options);
-  if (response.status === 401) window.dispatchEvent(new Event('session-expired'));
+  if (response.status === 401) {
+    sessionToken = '';
+    writeSessionToken('');
+    window.dispatchEvent(new Event('session-expired'));
+  }
   return response;
 }
 
@@ -96,6 +116,8 @@ export function bindSession(startApp) {
         form.elements.password.focus();
         return;
       }
+      sessionToken = typeof data.token === 'string' ? data.token : '';
+      writeSessionToken(sessionToken);
       enter(data.user);
       channel?.postMessage('changed');
     } catch { message.textContent = '连接失败，请重试。'; }
@@ -106,6 +128,8 @@ export function bindSession(startApp) {
     try {
       const response = await request('/api/logout', { method: 'POST' });
       if (!response.ok) throw new Error();
+      sessionToken = '';
+      writeSessionToken('');
       lock('');
       channel?.postMessage('changed');
       history.replaceState(null, '', '#/home');

@@ -1,4 +1,4 @@
-import { apiFetch, bindSession } from './session.js';
+import { apiFetch, bindSession } from './session.js?v=20261222-token';
 import { createTaskBoard } from './dashboard.js';
 import { createNavigation } from './navigation.js';
 import { createWorkspace } from './workspace.js';

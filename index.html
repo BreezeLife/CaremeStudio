@@ -226,9 +226,9 @@
                         <div class="editor-subsection editor-subsection--identity full-field"><strong>基础信息</strong><span>案例标题、年份和回访时间</span></div>
                         <label class="full-field">案例标题<input name="title" required maxlength="200" /></label>
                         <label><span>案例年份 <small>可选</small></span><input name="caseYear" type="number" min="1900" max="2100" step="1" /></label>
-                        <div class="editor-subsection editor-subsection--profile full-field"><strong>年龄与肤质</strong><span>准确年龄会自动匹配年龄段，肤质可选择“其他”补充</span></div>
+                        <div class="editor-subsection editor-subsection--profile full-field"><strong>年龄与肤质</strong><span>准确年龄会自动匹配到每 5 岁一个年龄段，肤质可选择“其他”补充</span></div>
                         <label><span>准确年龄 <small>填写后自动匹配年龄段</small></span><input name="ageExact" type="number" min="0" max="120" step="1" placeholder="例如 32" /></label>
-                        <label><span>年龄段 <small>没有准确年龄时手动选择</small></span><select name="ageRange"><option value="">请选择年龄段</option><option value="0-17">未成年人（0–17岁）</option><option value="18-24">18–24岁</option><option value="25-34">25–34岁</option><option value="35-44">35–44岁</option><option value="45-54">45–54岁</option><option value="55+">55岁及以上</option><option value="unknown">未知</option></select></label>
+                        <label><span>年龄段 <small>没有准确年龄时手动选择</small></span><select name="ageRange"><option value="">请选择年龄段</option><option value="0-4">0–4岁</option><option value="5-9">5–9岁</option><option value="10-14">10–14岁</option><option value="15-19">15–19岁</option><option value="20-24">20–24岁</option><option value="25-29">25–29岁</option><option value="30-34">30–34岁</option><option value="35-39">35–39岁</option><option value="40-44">40–44岁</option><option value="45-49">45–49岁</option><option value="50-54">50–54岁</option><option value="55-59">55–59岁</option><option value="60-64">60–64岁</option><option value="65-69">65–69岁</option><option value="70-74">70–74岁</option><option value="75-79">75–79岁</option><option value="80-84">80–84岁</option><option value="85-89">85–89岁</option><option value="90-94">90–94岁</option><option value="95-99">95–99岁</option><option value="100-104">100–104岁</option><option value="105-109">105–109岁</option><option value="110-114">110–114岁</option><option value="115-119">115–119岁</option><option value="120+">120岁及以上</option><option value="unknown">未知</option></select></label>
                         <label><span>性别 <small>可选</small></span><select name="gender"><option value="">请选择</option><option>女</option><option>男</option><option>其他</option><option>未知</option></select></label>
                         <label><span>自述肤质 <small>已有选项请选择</small></span><select name="skinType"><option value="">请选择</option><option>干性</option><option>油性</option><option>混合性</option><option>中性</option><option>敏感性</option><option>不确定</option><option>其他</option></select></label>
                         <label data-other-for="skinType" hidden>其他肤质<input name="skinTypeOther" placeholder="请补充肤质描述" /></label>
@@ -392,7 +392,7 @@
     if (location.protocol === 'file:') {
       document.body.replaceChildren(document.getElementById('local-library-help').content.cloneNode(true));
     } else {
-      import('./runtime-config.js?v=20261222-token').then(() => import('./app.js?v=20261222-token'));
+      import('./runtime-config.js?v=20261218').then(() => import('./app.js'));
     }
   </script>
 </body>

@@ -24,8 +24,8 @@ const reviewLabels = { enrichment: '待补录', pending: '待审核', exportable
 
 const profileFields = ['area', 'areaOther', 'concern', 'duration', 'caseDurationDays', 'goal', 'productExperience', 'ageExact', 'ageRange', 'gender', 'skinType', 'skinTypeOther', 'areaDetails', 'symptomPattern', 'symptomPatternOther', 'scenario', 'beforeCondition'];
 const intakeFields = ['caseYear', 'followUpDate', 'reportDate', 'followUpQuote', 'productVersion', 'firstUseDate', 'actualDuration', 'usageCount', 'usageMethod', 'authorizationNote'];
-const ageRanges = [['', '请选择年龄段'], ['0-17', '未成年人（0–17岁）'], ['18-24', '18–24岁'], ['25-34', '25–34岁'], ['35-44', '35–44岁'], ['45-54', '45–54岁'], ['55+', '55岁及以上'], ['unknown', '未知']];
-const ageRangeFor = age => age >= 0 && age <= 17 ? '0-17' : age <= 24 ? '18-24' : age <= 34 ? '25-34' : age <= 44 ? '35-44' : age <= 54 ? '45-54' : '55+';
+const ageRanges = [['', '请选择年龄段'], ...Array.from({ length: 24 }, (_, index) => { const start = index * 5; return [`${start}-${start + 4}`, `${start}–${start + 4}岁`]; }), ['120+', '120岁及以上'], ['unknown', '未知']];
+const ageRangeFor = age => { const start = Math.floor(age / 5) * 5; return start >= 120 ? '120+' : `${start}-${start + 4}`; };
 const durationMinimum = value => { const matches = String(value || '').match(/\d+(?:\.\d+)?/g); return matches?.length ? Math.max(...matches.map(Number)) : ''; };
 const studioBundles = [{
   id: 'bundle-665-water-light',
@@ -667,7 +667,7 @@ export function createWorkspace({ $, $$, escapeHtml, toast, setView, navigation,
     getField('ageExact').value = ageExact;
     const ageRange = getField('ageRange').value;
     if (ageRange && ![...getField('ageRange').options].some(option => option.value === ageRange)) getField('ageRange').add(new Option(ageRange + '（历史记录）', ageRange));
-    if (!ageRange && Number.isFinite(Number(ageExact))) getField('ageRange').value = ageRangeFor(Number(ageExact));
+    if (ageExact !== '' && Number.isFinite(Number(ageExact))) getField('ageRange').value = ageRangeFor(Number(ageExact));
     if (!getField('caseDurationDays').value && entry.profile?.duration) getField('caseDurationDays').value = durationMinimum(entry.profile.duration);
     renderProductChoices(entry);
     for (const name of ['productSelections', 'productBundles']) {

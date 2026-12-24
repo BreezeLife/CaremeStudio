@@ -1293,16 +1293,24 @@ export function createWorkspace({ $, $$, escapeHtml, toast, setView, navigation,
     }
     $('#add-case-media').onclick = () => $('#case-media-append-input').click();
     $('#case-media-append-input').addEventListener('change', addMedia);
-    form.addEventListener('input', () => {
-      if (document.activeElement?.name === 'ageExact' && /^\d+$/.test(getField('ageExact').value)) getField('ageRange').value = ageRangeFor(Number(getField('ageExact').value));
+    const markEditorDirty = () => {
       edit.dirty = true;
       fieldSources.render();
       updateCategorySummary();
       updateMissingFields();
       updateEditorGlance();
       setSaveState('有未保存的修改', 'dirty');
+    };
+    form.addEventListener('input', () => {
+      if (document.activeElement?.name === 'ageExact' && /^\d+$/.test(getField('ageExact').value)) getField('ageRange').value = ageRangeFor(Number(getField('ageExact').value));
+      markEditorDirty();
     });
-    form.addEventListener('change', () => { syncBundleProducts(); updateAreaValue(); updateConditionalFields(); updateEditorGlance(); });
+    form.addEventListener('change', () => {
+      syncBundleProducts();
+      updateAreaValue();
+      updateConditionalFields();
+      markEditorDirty();
+    });
     form.addEventListener('submit', saveCase);
     const filterReview = () => {
       review.limit = 6;
